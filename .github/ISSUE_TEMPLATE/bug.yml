@@ -1,0 +1,32 @@
+name: Defect
+description: Something does not behave as the SRS says
+labels: ["type: bug"]
+body:
+  - type: input
+    id: requirements
+    attributes:
+      label: Affected requirement IDs
+      placeholder: FR-5.7
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use fixture IDs. Do not paste tokens or real account data.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options: [critical, major, minor]
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: "Every significant defect gets a regression test (TQ-8) and an entry in the defect log."
