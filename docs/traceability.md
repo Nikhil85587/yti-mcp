@@ -1,0 +1,22 @@
+# Traceability matrix (SE-5)
+
+requirement → issue → PR → test → skill → brain note. Update this in every PR that implements or tests a requirement.
+
+| Requirement | Issue | PR | Tests | Skill | Brain note |
+|---|---|---|---|---|---|
+| FR-1 Similar videos | #8 | | `tests/unit/test_ids.py` (FR-1.1) | video-to-playlist | [project-statement](../brain/resources/project-statement.md) |
+| FR-2 Similar channels | #9 | | `tests/unit/test_ids.py` (FR-2.1) | | project-statement |
+| FR-3 Recommendations | #10 | | | | project-statement |
+| FR-4 Engagement analysis | #11 | | | video-to-playlist (step 5) | project-statement |
+| FR-5 Playlist creation | #12 | | | video-to-playlist | project-statement |
+| FR-6 Auth and account status | #13 | | | | |
+| FR-7 Quota management | #14 | | `tests/unit/test_quota.py` | video-to-playlist (SK-1.1) | [youtube-api-quota](../brain/areas/youtube-api-quota.md) |
+| FR-8 Video summary | #15 | | `tests/system/test_mcp_server.py` | video-to-playlist (step 1), local-check | project-statement |
+| SE-6 Provider interface | #7 | | `tests/integration/test_fixture_provider.py` | | ADR-0002 |
+| TQ-4 / SEC-1..5 | #16 | | | | |
+| SK-1 video-to-playlist | #17 | | | video-to-playlist | project-statement |
+| SK-2 local-check | #6 | | | local-check | [sdlc-requirements](../brain/resources/sdlc-requirements.md) |
+| SK-3 brain-ingest | #1 | | `scripts/validate_brain.py` | brain-ingest | sdlc-requirements |
+| SK-4 / SK-5 brain-refine/query | #5 | | | brain-refine, brain-query | sdlc-requirements |
+| SE-2 Design docs | #3 | | | | |
+| SB-2 Stage review | #2 | | | | [stage-1-requirements](../brain/projects/stage-1-requirements.md) |

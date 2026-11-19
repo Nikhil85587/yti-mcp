@@ -1,0 +1,26 @@
+name: Feature / task
+description: Work on a requirement, skill, document or brain note
+labels: ["type: feature"]
+body:
+  - type: input
+    id: requirements
+    attributes:
+      label: Requirement IDs
+      placeholder: FR-1.4, TQ-1
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be true when this is done?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ]
+        - [ ] Tests added (unit / integration / system)
+        - [ ] Traceability matrix updated

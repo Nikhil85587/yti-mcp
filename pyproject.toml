@@ -1,0 +1,62 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "yti-mcp"
+version = "0.1.0"
+description = "YouTube Video Intelligence MCP Server: AI-driven, metadata-based curation over the YouTube Data API v3."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "YTI-MCP team (Hanish, Yashaswini, Keyur, Nikhil)" }]
+dependencies = [
+  "mcp>=2.3,<3",
+  "httpx>=0.27",
+  "pydantic>=2.7",
+  "google-auth>=2.30",
+  "google-auth-oauthlib>=1.2",
+  "keyring>=25",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "pytest-asyncio>=0.23",
+  "pytest-cov>=5",
+  "ruff>=0.6",
+  "mypy>=1.10",
+  "pyyaml>=6",
+]
+
+[project.scripts]
+yti = "yti_mcp.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/yti_mcp"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-m 'not live'"
+markers = [
+  "live: calls the real YouTube API; runs only in the scheduled live-tests workflow (TQ-5)",
+]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src"]
+ignore_missing_imports = true
+warn_unused_ignores = true

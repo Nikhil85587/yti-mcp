@@ -1,0 +1,17 @@
+{
+  "kind": "youtube#video",
+  "id": "fixtureVid1",
+  "snippet": {
+    "publishedAt": "2025-03-14T10:00:00Z",
+    "channelId": "UCfixturechannel00000001",
+    "title": "Dynamic Programming in 15 Minutes",
+    "description": "A synthetic fixture video for tests.\n\n0:00 Intro\n2:30 Memoisation\n9:10 Tabulation",
+    "channelTitle": "Fixture Channel One",
+    "tags": ["dynamic programming", "algorithms", "memoization"],
+    "categoryId": "27",
+    "defaultAudioLanguage": "en"
+  },
+  "contentDetails": { "duration": "PT14M52S" },
+  "statistics": { "viewCount": "12000", "likeCount": "800", "commentCount": "45" },
+  "topicDetails": { "topicCategories": ["https://en.wikipedia.org/wiki/Knowledge"] }
+}
