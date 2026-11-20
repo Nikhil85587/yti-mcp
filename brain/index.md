@@ -21,3 +21,18 @@ Entry point for the team vault. The schema and rules are in [[README]], and ever
 
 ## Inbox
 New notes from `brain-ingest` land in `inbox/` until `brain-refine` files them.
+
+## Stage 1 research questions
+
+- [[similar-video-ranking|How are similar videos ranked?]]
+- [[similar-channel-profiles|How do we compare channels?]]
+- [[recommendation-diversity|How does personalization avoid repeating a user's library?]]
+- [[engagement-trend-timestamps|Which dates do engagement trends actually measure?]]
+- [[playlist-selection-constraints|Which constraints must a proposed playlist meet?]]
+- [[playlist-write-confirmation|What authorizes a playlist write?]]
+- [[playlist-partial-retries|How should a partially created playlist be retried?]]
+- [[incremental-oauth-scopes|When does YTI-MCP need permission to manage a playlist?]]
+- [[quota-preflight-rejection|What should happen when a workflow exceeds its budget?]]
+- [[metadata-only-video-summaries|What evidence can a video summary use?]]
+
+See [[2026-11-20-vault-setup]] for a worked query. During Stage 2, use `brain-refine` to file these notes, merge overlaps, and maintain their links to requirements, issues and pull requests.

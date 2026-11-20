@@ -13,7 +13,8 @@ Deliverables from [[sdlc-requirements]]:
 - [x] Brain set up as an Obsidian vault (PARA, [[index]], [[log]])
 - [x] AGENTS.md at the repository root (SB-4)
 - [x] Repository and CI skeleton (see [[2026-11-19-repo-setup]])
-- [ ] `brain-ingest` skill used to add **at least 10 research notes**. Every member authors some (SB-6).
+- [x] Ten research notes added through `brain-ingest`. See [[index#Stage 1 research questions|research questions]] and [[log]].
+- [ ] Each member authors notes for their own work, with contributions visible in Git history (SB-6).
 - [ ] Stage review note: what worked, what did not, what to change (SB-2)
 - [ ] Release tag `v0.1.0` and CHANGELOG entry
 
