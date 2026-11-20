@@ -9,3 +9,14 @@ tags: [log]
 One line per skill run or significant change: `YYYY-MM-DD | skill | who | what`.
 
 - 2026-11-19 | setup | team (AI-assisted) | Created vault (PARA, index, log, schema) and distilled notes [[project-statement]], [[sdlc-requirements]], [[youtube-api-quota]]
+- 2026-11-20 | brain-ingest | HanishPenumarti (AI-assisted setup) | Added [[similar-video-ranking]] from SRS §4.1
+- 2026-11-20 | brain-ingest | HanishPenumarti (AI-assisted setup) | Added [[similar-channel-profiles]] from SRS §4.2
+- 2026-11-20 | brain-ingest | HanishPenumarti (AI-assisted setup) | Added [[recommendation-diversity]] from SRS §4.3
+- 2026-11-20 | brain-ingest | HanishPenumarti (AI-assisted setup) | Added [[engagement-trend-timestamps]] from SRS §4.4
+- 2026-11-20 | brain-ingest | HanishPenumarti (AI-assisted setup) | Added [[playlist-selection-constraints]] from SRS §4.5 and 6.4
+- 2026-11-20 | brain-ingest | HanishPenumarti (AI-assisted setup) | Added [[playlist-write-confirmation]] from SRS §4.5 and 6.3
+- 2026-11-20 | brain-ingest | HanishPenumarti (AI-assisted setup) | Added [[playlist-partial-retries]] from SRS §4.5
+- 2026-11-20 | brain-ingest | HanishPenumarti (AI-assisted setup) | Added [[incremental-oauth-scopes]] from SRS §2.5 and 4.6
+- 2026-11-20 | brain-ingest | HanishPenumarti (AI-assisted setup) | Added [[quota-preflight-rejection]] from SRS §2.5 and 4.7
+- 2026-11-20 | brain-ingest | HanishPenumarti (AI-assisted setup) | Added [[metadata-only-video-summaries]] from SRS §4.8
+- 2026-11-20 | brain-query | HanishPenumarti (AI-assisted setup) | Answered the playlist creation question in [[2026-11-20-vault-setup]].
