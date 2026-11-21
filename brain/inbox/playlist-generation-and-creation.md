@@ -30,7 +30,7 @@ a fresh confirmation before `create_playlist` will run.
   (video IDs **and order**) means injected content that swaps a video changes the hash and
   the gate rejects the call.
 - **Idempotency:** replaying an approved `create_playlist` call must not create duplicate
-  playlists (see [[Idempotency keys and the audit log]]).
+  playlists.
 
 ## Proposed mechanism
 
