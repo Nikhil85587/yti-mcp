@@ -2,6 +2,14 @@
 
 Instructions for AI coding agents and humans working in this repository (SB-4).
 
+## Shared context for every task
+
+At the start of each task, read the full set of documents under the repository-root `Context/` directory, including files added in the future. Reuse documents already read in this session if they are unchanged. Apply them to planning, code, tests, reviews, skills and Second Brain work. Read the actual PDF and DOCX contents, including relevant tables and figures. If a tool cannot access them, identify the missing material and ask for access before relying on it.
+
+Use these documents as background for the teammate's request. Cite the relevant document, section or requirement when a decision depends on it. The repository SRS identified below governs formal requirements. Flag material discrepancies between document versions.
+
+Use the responsible teammate's verified Git identity for commits and their own handle for contributions they made. Keep AI assistance in the project's existing disclosure and session records. Omit assistant identities from commit authors, committers, co-author trailers and contributor lists.
+
 ## Project
 YTI-MCP is a Python 3.11+ MCP server (stdio) over the YouTube Data API v3. The source of truth for requirements is `docs/srs/SRS.docx`. The distilled notes are in `brain/resources/`. Requirement IDs (FR-, NFR-, SK-, TQ-, SEC-, CON-, SB-, SE-) appear throughout the code, tests, issues and notes. Keep them accurate.
 

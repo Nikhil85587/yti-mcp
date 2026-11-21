@@ -1,0 +1,1 @@
+Follow the [repository instructions](../AGENTS.md) for every task. Read the full repository-root `Context/` directory and use it as shared background, including when working in `brain/`. Follow the contributor attribution rules in those instructions.
