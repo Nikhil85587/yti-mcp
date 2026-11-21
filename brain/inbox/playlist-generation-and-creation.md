@@ -1,7 +1,7 @@
 ---
 type: research
 created: 2026-11-21
-related: "[[FR-5 Constraint Satisfaction & Duration Parsing]] , [[SK-1 video-to-playlist Workflow]]"
+related: "docs/srs/SRS.docx, section 4.5 and section 6.1.2"
 tags: [fr-5, playlist, confirmation-gate, oauth, quota]
 author: Kulkarnikeyur
 requirement: [FR-5, FR-5.6, FR-5.7]
