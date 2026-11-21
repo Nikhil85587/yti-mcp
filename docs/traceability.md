@@ -16,7 +16,7 @@ requirement → issue → PR → test → skill → brain note. Update this in e
 | TQ-4 / SEC-1..5 | #16 | | | | |
 | SK-1 video-to-playlist | #17 | | | video-to-playlist | project-statement |
 | SK-2 local-check | #6 | | | local-check | [sdlc-requirements](../brain/resources/sdlc-requirements.md) |
-| SK-3 brain-ingest | #1 | | `scripts/validate_brain.py` | brain-ingest | sdlc-requirements |
+| SK-3 brain-ingest | #1 | | `scripts/validate_brain.py`, [skill-evaluations](skill-evaluations.md) | brain-ingest | [sdlc-requirements](../brain/resources/sdlc-requirements.md) |
 | SK-4 / SK-5 brain-refine/query | #5 | | | brain-refine, brain-query | sdlc-requirements |
 | SE-2 Design docs | #3 | | | | |
-| SB-2 Stage review | #2 | | | | [stage-1-requirements](../brain/projects/stage-1-requirements.md) |
+| SB-2 Stage review | #2 | | | | [stage-1-requirements](../brain/projects/stage-1-requirements.md), [stage-1-review](../brain/projects/stage-1-review.md) |

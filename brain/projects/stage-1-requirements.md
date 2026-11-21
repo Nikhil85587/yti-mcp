@@ -15,7 +15,7 @@ Deliverables from [[sdlc-requirements]]:
 - [x] Repository and CI skeleton (see [[2026-11-19-repo-setup]])
 - [x] Ten research notes added through `brain-ingest`. See [[index#Stage 1 research questions|research questions]] and [[log]].
 - [ ] Each member authors notes for their own work, with contributions visible in Git history (SB-6).
-- [ ] Stage review note: what worked, what did not, what to change (SB-2)
+- [x] Stage review note: what worked, what did not, what to change (SB-2) — see [[stage-1-review]]
 - [ ] Release tag `v0.1.0` and CHANGELOG entry
 
 ## Suggested research notes (one owner each)

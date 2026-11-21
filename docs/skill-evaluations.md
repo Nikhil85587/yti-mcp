@@ -1,0 +1,71 @@
+# Skill Evaluations (TQ-7)
+
+Per **TQ-7** (`docs/srs/SRS.docx` §6.3.1 and `Context/SDLC_and_Workflow.pdf` §5), Agent Skill evaluations are executed and recorded before each stage submission.
+
+---
+
+## Stage 1 (`v0.1.0`) — `brain-ingest` Skill Evaluation (`SK-3`, Issue #1)
+
+- **Date:** 2026-11-21
+- **Evaluator:** `yashaswini450`
+- **Skill under test:** [`skills/brain-ingest/SKILL.md`](../skills/brain-ingest/SKILL.md)
+- **Requirements covered:** `SK-3`, `TQ-7`, `SB-1`, `SB-6`, `SB-7`, `FR-3`, `FR-4`
+
+### 1. Real Source Input
+
+The `brain-ingest` skill was evaluated against two real requirement sections in [`docs/srs/SRS.docx`](srs/SRS.docx) assigned under Team A (`A2 / y` in `Context/YouTube_MCP_Team_Plan_with_Second_Brain.pdf`, Page 3):
+
+1. **Source A (`docs/srs/SRS.docx`, Section 4.3 — Recommendations, `FR-3`):**
+   - Research question: *For ten recommendations, how many may come from one channel, how are per-channel caps relaxed and disclosed, and how is a cold-start account with no profile data handled?* (`FR-3.1`–`FR-3.7`, Issue #10)
+2. **Source B (`docs/srs/SRS.docx`, Section 4.4 — Engagement Analysis, `FR-4`):**
+   - Research question: *If a video was published in March and added to a playlist in June, which month should it count toward in a playlist-addition trend, how are durations bucketed, and how are period comparisons restricted to `list` calls?* (`FR-4.1`–`FR-4.5`, Issue #11)
+
+### 2. Expected Note and Log Output
+
+Following [`skills/brain-ingest/SKILL.md`](../skills/brain-ingest/SKILL.md) (Steps 1–6) and [`brain/README.md`](../brain/README.md):
+
+1. **Duplicate check (Step 2):** Inspect `brain/` for existing notes (`recommendation-diversity.md` and `engagement-trend-timestamps.md`), choose distinct kebab-case filenames in `brain/inbox/` that add worked examples, edge cases and test expectations without overwriting original starter-note attribution.
+2. **Expected frontmatter (Step 3):**
+   - `type: research`
+   - `created: 2026-11-21` (valid `YYYY-MM-DD` date)
+   - `tags`: YAML list of lowercase tags
+   - `source`: `"docs/srs/SRS.docx, section 4.3"` and `"docs/srs/SRS.docx, section 4.4"`
+   - `author: yashaswini450` (`SB-6`)
+   - `requirements`: list of applicable requirement IDs (`[FR-3, CON-3, CON-7, TQ-1, TQ-4]` and `[FR-4, CON-2, TQ-1, TQ-6]`)
+3. **Expected body structure (Step 4):**
+   - 3–8 bullet summary in our own words accurately reflecting the SRS clauses.
+   - Worked example and concrete unit/negative test expectations (`TQ-1`, `TQ-4`, `TQ-6`).
+   - `## Why it matters for YTI-MCP` section citing requirement IDs, SRS section and GitHub tracking issue (`#10`, `#11`).
+   - `Related:` footer with valid `[[wikilinks]]` resolving to existing vault notes (`SB-1`).
+4. **Expected index and log updates (Step 5):**
+   - Links added under `## Stage 1 research questions` in [`brain/index.md`](../brain/index.md).
+   - One line appended per ingested note to [`brain/log.md`](../brain/log.md) in the format `- YYYY-MM-DD | brain-ingest | <author> | Added [[<name>]] from <source>` (`SB-7`).
+5. **Expected validation result (Step 6):**
+   - `python scripts/validate_brain.py` exits with code `0` and `0 error(s)`.
+   - `python scripts/validate_skills.py` exits with code `0` and `0 error(s)`.
+
+### 3. Actual Outputs Produced
+
+| Artifact | Path | Summary of Actual Output |
+|---|---|---|
+| Ingested Note 1 (`FR-3`) | [`brain/inbox/recommendation-channel-cap-and-cold-start.md`](../brain/inbox/recommendation-channel-cap-and-cold-start.md) | Frontmatter valid; 5 summary bullets covering `FR-3.1`–`FR-3.7`; worked $N=10$ example ($\lceil 10/3 \rceil = 4$ per-channel cap, relaxation when non-dominant channels have $<6$ items, cold-start fallback to `FR-1`); links to `#10`, `[[recommendation-diversity]]`, `[[similar-video-ranking]]`, `[[incremental-oauth-scopes]]`, `[[stage-1-requirements]]`. |
+| Ingested Note 2 (`FR-4`) | [`brain/inbox/engagement-period-comparison-and-buckets.md`](../brain/inbox/engagement-period-comparison-and-buckets.md) | Frontmatter valid; 5 summary bullets covering `FR-4.1`–`FR-4.5`; worked example for video `vid_graph_01` published `2026-03-14` and saved `2026-06-08` (counted in `2026-06` for playlist-addition trend vs. `2026-03` for publication trend), duration buckets (`<240s`, `240s..1200s`, `>1200s`), Q1 vs. Q2 comparison with empty-period message, and 1-unit `list`-only rule; links to `#11`, `[[engagement-trend-timestamps]]`, `[[youtube-api-quota]]`, `[[project-statement]]`, `[[stage-1-requirements]]`. |
+| Vault Index | [`brain/index.md`](../brain/index.md) | Added `[[recommendation-channel-cap-and-cold-start]]` and `[[engagement-period-comparison-and-buckets]]` under Stage 1 research questions. |
+| Vault Log | [`brain/log.md`](../brain/log.md) | Appended two lines:<br>`- 2026-11-21 \| brain-ingest \| yashaswini450 \| Added [[recommendation-channel-cap-and-cold-start]] from SRS §4.3`<br>`- 2026-11-21 \| brain-ingest \| yashaswini450 \| Added [[engagement-period-comparison-and-buckets]] from SRS §4.4` |
+
+### 4. Validation Result and Fixes
+
+Commands executed from the repository root:
+
+```text
+$ python3 scripts/validate_brain.py
+Checked 26 notes: 0 error(s)
+
+$ python3 scripts/validate_skills.py
+Checked 5 skills: 0 error(s)
+```
+
+- **Status:** **PASS** (exit code `0`, `0 error(s)`).
+- **Fixes / observations recorded during evaluation:**
+  1. **Preserving starter-note attribution vs. duplicate detection:** Step 2 of `brain-ingest` warns against duplicating an existing note topic. Because PR #22 seeded 10 starter notes (`recommendation-diversity.md` and `engagement-trend-timestamps.md`), we followed the Stage 1 team plan guidance (`Context/YouTube_MCP_Team_Plan_with_Second_Brain.pdf`, Page 3) by creating focused companion notes covering the worked examples, relaxation/cold-start edge cases, duration bucket boundaries and test expectations while cross-linking the starter notes via `[[wikilinks]]`.
+  2. **Traceability update (`SE-5`):** While `skills/brain-ingest/SKILL.md` steps 1–7 cover vault files and `validate_brain.py`, `CONTRIBUTING.md` also requires keeping [`docs/traceability.md`](traceability.md) updated when requirements gain new artifacts. We updated `docs/traceability.md` in the same change so `FR-3`, `FR-4` and `SK-3` trace directly to the new notes and this evaluation record.
