@@ -25,6 +25,8 @@ SE Lab project, IIIT Bangalore. Requirements: [docs/srs/SRS.docx](docs/srs/SRS.d
 
 ## Development setup
 
+When using an AI assistant, open the repository root and follow [AGENTS.md](AGENTS.md). The whole [Context folder](Context/) is shared background for every task, including work in the Obsidian vault. For assistants without repository instruction support, attach the instructions and all context documents to the session.
+
 Requires Python 3.11 or later.
 
 ```bash

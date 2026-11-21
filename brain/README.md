@@ -9,6 +9,8 @@ tags: [brain, schema]
 This folder is the team's second brain: an Obsidian vault. Open `brain/` as a vault in Obsidian.
 Start at [[index]].
 
+For AI-assisted vault work, open the parent repository as the assistant's workspace and read its [project instructions](../AGENTS.md) and all [shared context documents](../Context/). In Obsidian, continue to open this folder as the vault. If an assistant only has vault access, supply the instructions and context documents to it separately.
+
 ## Folders (PARA)
 
 | Folder | Holds |
