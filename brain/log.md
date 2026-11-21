@@ -22,3 +22,5 @@ One line per skill run or significant change: `YYYY-MM-DD | skill | who | what`.
 - 2026-11-20 | brain-query | HanishPenumarti (AI-assisted setup) | Answered the playlist creation question in [[2026-11-20-vault-setup]].
 - 2026-11-21 | brain-ingest | yashaswini450 | Added [[recommendation-channel-cap-and-cold-start]] from SRS §4.3
 - 2026-11-21 | brain-ingest | yashaswini450 | Added [[engagement-period-comparison-and-buckets]] from SRS §4.4
+- 2026-11-21 | brain-ingest | HanishPenumarti (AI-assisted) | Added [[similar-video-engagement-tiebreaker]] from SRS §4.1.
+- 2026-11-21 | brain-ingest | HanishPenumarti (AI-assisted) | Added [[similar-channel-candidate-eligibility]] from SRS §4.2.

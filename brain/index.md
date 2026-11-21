@@ -25,7 +25,9 @@ New notes from `brain-ingest` land in `inbox/` until `brain-refine` files them.
 ## Stage 1 research questions
 
 - [[similar-video-ranking|How are similar videos ranked?]]
+- [[similar-video-engagement-tiebreaker|When should engagement change the order of two similar videos?]]
 - [[similar-channel-profiles|How do we compare channels?]]
+- [[similar-channel-candidate-eligibility|Which channels qualify for similar-channel results?]]
 - [[recommendation-diversity|How does personalization avoid repeating a user's library?]]
 - [[recommendation-channel-cap-and-cold-start|How are per-channel caps and cold-start fallbacks enforced in recommendations?]]
 - [[engagement-trend-timestamps|Which dates do engagement trends actually measure?]]
