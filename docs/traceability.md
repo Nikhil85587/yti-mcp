@@ -6,8 +6,8 @@ requirement → issue → PR → test → skill → brain note. Update this in e
 |---|---|---|---|---|---|
 | FR-1 Similar videos | #8 | | | video-to-playlist | [project-statement](../brain/resources/project-statement.md) |
 | FR-2 Similar channels | #9 | | | | project-statement |
-| FR-3 Recommendations | #10 | | | | project-statement |
-| FR-4 Engagement analysis | #11 | | | video-to-playlist (step 5) | project-statement |
+| FR-3 Recommendations | #10 | | | | [project-statement](../brain/resources/project-statement.md), [recommendation-diversity](../brain/inbox/recommendation-diversity.md), [recommendation-channel-cap-and-cold-start](../brain/inbox/recommendation-channel-cap-and-cold-start.md) |
+| FR-4 Engagement analysis | #11 | | | video-to-playlist (step 5) | [project-statement](../brain/resources/project-statement.md), [engagement-trend-timestamps](../brain/inbox/engagement-trend-timestamps.md), [engagement-period-comparison-and-buckets](../brain/inbox/engagement-period-comparison-and-buckets.md) |
 | FR-5 Playlist creation | #12 | | | video-to-playlist | project-statement |
 | FR-6 Auth and account status | #13 | | | | |
 | FR-7 Quota management | #14 | | | video-to-playlist (SK-1.1) | [youtube-api-quota](../brain/areas/youtube-api-quota.md) |
