@@ -1,7 +1,7 @@
 ---
 type: research
 created: 2026-11-21
-related: "[[FR-5 Playlist Generation & Creation — Proposal Lifecycle and Approval Binding]]"
+related: "docs/srs/SRS.docx, section 4.5"
 author: Kulkarnikeyur
 tags: [skill, agent-skill, video-to-playlist, orchestration, testing]
 requirement: [SK-1, FR-1, FR-5, FR-8]
@@ -24,3 +24,5 @@ logic of its own and must never bypass the confirmation gate.
 5. **Show a short analysis** of the created playlist (duration, channels, topic spread).
 
 ## SKILL.md shape (agentskills.io format)
+
+related: [[playlist-generation-and-creation]], [[metadata-only-video-summaries]], [[similar-video-ranking]], [[playlist-write-confirmation]]

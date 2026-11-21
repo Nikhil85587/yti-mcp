@@ -79,9 +79,4 @@ a fresh confirmation before `create_playlist` will run.
 - Should hash include the _constraints echo_ (topic, max length, language)? Yes — user approves constraints too.
 - Where does "edit" happen — client-side only, or an explicit `update_playlist_proposal` tool? Prefer re-build (simpler, no mutable state).
 
-## Links
-
-- [[FR-5 Constraint Satisfaction & Duration Parsing]]
-- [[SK-1 video-to-playlist Workflow]]
-- [[OAuth minimum scopes and re-auth for playlist writes]]
-- ADR: `docs/adr/000X-proposal-approval-binding.md` (to be written)
+related: [[playlist-write-confirmation]], [[playlist-selection-constraints]], [[playlist-partial-retries]], [[quota-preflight-rejection]]
