@@ -24,3 +24,4 @@ One line per skill run or significant change: `YYYY-MM-DD | skill | who | what`.
 - 2026-11-21 | brain-ingest | yashaswini450 | Added [[engagement-period-comparison-and-buckets]] from SRS §4.4
 - 2026-11-21 | brain-ingest | HanishPenumarti (AI-assisted) | Added [[similar-video-engagement-tiebreaker]] from SRS §4.1.
 - 2026-11-21 | brain-ingest | HanishPenumarti (AI-assisted) | Added [[similar-channel-candidate-eligibility]] from SRS §4.2.
+- 2026-11-21 | review | yashaswini450 | Added Stage 1 retrospective [[stage-1-review]] (SB-2) and recorded brain-ingest evaluation in docs/skill-evaluations.md (TQ-7)

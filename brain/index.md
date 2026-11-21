@@ -10,6 +10,7 @@ Entry point for the team vault. The schema and rules are in [[README]], and ever
 
 ## Projects (active)
 - [[stage-1-requirements]]: SRS, brain setup, AGENTS.md, repo and CI skeleton
+- [[stage-1-review]]: Stage 1 retrospective — what worked, what did not, and what to change (SB-2)
 
 ## Areas (ongoing)
 - [[youtube-api-quota]]: quota budget and how we share it (CON-2, FR-7)

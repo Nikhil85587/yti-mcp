@@ -6,7 +6,8 @@ Each task is a GitHub Issue under its stage milestone. Owners are assigned in th
 - [x] SRS v0.4 (FR, NFR, SK)
 - [x] Repository, CI skeleton, AGENTS.md, brain vault
 - [ ] 10+ research notes via `brain-ingest` (each member adds some)
-- [ ] Stage 1 review note (SB-2)
+- [x] Stage 1 review note (SB-2) — `brain/projects/stage-1-review.md`
+- [x] Stage 1 `brain-ingest` skill evaluation (TQ-7) — `docs/skill-evaluations.md`
 
 ## Stage 2: Design  (`v0.2.0`)
 - Architecture and design docs: component, sequence and ER diagrams (SE-2)
