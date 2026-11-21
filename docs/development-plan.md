@@ -5,7 +5,7 @@ Each task is a GitHub Issue under its stage milestone. Owners are assigned in th
 ## Stage 1: Requirements  (milestone `Stage 1 - Requirements`, tag `v0.1.0`)
 - [x] SRS v0.4 (FR, NFR, SK)
 - [x] Repository, CI skeleton, AGENTS.md, brain vault
-- [ ] 10+ research notes via `brain-ingest` (each member adds some)
+- [x] 10+ research notes via `brain-ingest` (each member adds some)
 - [x] Stage 1 review note (SB-2) — `brain/projects/stage-1-review.md`
 - [x] Stage 1 `brain-ingest` skill evaluation (TQ-7) — `docs/skill-evaluations.md`
 
