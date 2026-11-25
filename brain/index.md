@@ -14,7 +14,7 @@ Entry point for the team vault. The schema and rules are in [[README]], and ever
 
 ## Areas (ongoing)
 - [[youtube-api-quota]]: quota budget and how we share it (CON-2, FR-7)
-- AI sessions: [[2026-11-19-repo-setup]]
+- AI sessions: [[2026-11-19-repo-setup]], [[2026-11-26-core-server]]
 
 ## Resources (reference)
 - [[project-statement]]: distilled YouTube MCP project statement (FR-1 to FR-5, TQ-1 to TQ-6)

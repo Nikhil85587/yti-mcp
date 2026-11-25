@@ -25,3 +25,4 @@ One line per skill run or significant change: `YYYY-MM-DD | skill | who | what`.
 - 2026-11-21 | brain-ingest | HanishPenumarti (AI-assisted) | Added [[similar-video-engagement-tiebreaker]] from SRS §4.1.
 - 2026-11-21 | brain-ingest | HanishPenumarti (AI-assisted) | Added [[similar-channel-candidate-eligibility]] from SRS §4.2.
 - 2026-11-21 | review | yashaswini450 | Added Stage 1 retrospective [[stage-1-review]] (SB-2) and recorded brain-ingest evaluation in docs/skill-evaluations.md (TQ-7)
+- 2026-11-26 | ai-session | Nikhil85587 (AI-assisted) | Core MCP server, provider and quota; recorded in [[2026-11-26-core-server]]

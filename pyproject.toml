@@ -30,6 +30,9 @@ dev = [
   "pyyaml>=6",
 ]
 
+[project.scripts]
+yti = "yti_mcp.cli:main"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/yti_mcp"]
 

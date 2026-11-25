@@ -21,7 +21,9 @@ ruff check . && ruff format --check . # lint
 mypy                                  # type check
 python scripts/validate_skills.py     # SKILL.md checks
 python scripts/validate_brain.py      # brain note schema and links
+yti serve                             # run the MCP server on stdio (fixture data by default)
 ```
+Shared contracts (envelope, error codes, models, provider) are in `docs/interfaces.md`. Changing them needs approval from both teams.
 Run all of these before opening a PR. CI runs the same checks.
 
 ## Hard rules

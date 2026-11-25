@@ -1,19 +1,51 @@
 # MCP tool reference (SE-7)
 
-Each tool returns structured JSON and a short human-readable summary. Errors return `{"ok": false, "error": {"code", "message", "next_step"}}`.
+Each tool returns the envelope described in [interfaces.md](interfaces.md#2-tool-response-envelope): `{"ok": true, "summary", "data", "warnings?"}` or `{"ok": false, "error": {"code", "message", "next_step", "details?"}}`.
 
-| Tool | Feature | Writes | Access | Main API calls (unit cost) |
-|---|---|---|---|---|
-| `get_video_details(video)` | FR-8 | No | Public | `videos.list` (1) |
-| `find_similar_videos(video, limit=10)` | FR-1 | No | Public | `videos.list` (1), `search.list` (100) |
-| `find_similar_channels(channel, limit=10)` | FR-2 | No | Public | `channels.list` (1), `search.list` (100), `playlistItems.list` (1) |
-| `recommend_videos(limit=10)` | FR-3 | No | Sign-in (read-only) | list calls (1 each), `search.list` (100) |
-| `analyse_engagement(period_a?, period_b?)` | FR-4 | No | Sign-in (read-only) | list calls only, never `search.list` |
-| `build_playlist_proposal(constraints)` | FR-5 | No | Public | `search.list` (100), `videos.list` (1) |
-| `create_playlist(proposal_id)` | FR-5 | **Yes** | Sign-in (manage) | `playlists.insert` (50) + `playlistItems.insert` (50 each) |
-| `auth_status()` | FR-6 | No | None | `channels.list mine=true` (1) |
-| `get_quota_status(planned_calls?)` | FR-7 | No | None | none |
+| Tool | Feature | Writes | Access | Main API calls (unit cost) | Status |
+|---|---|---|---|---|---|
+| `get_video_details(video)` | FR-8 | No | Public | `videos.list` (1), `videoCategories.list` (1, once per process) | **available** |
+| `find_similar_videos(video, limit=10, include_shorts=false)` | FR-1 | No | Public | `videos.list` (1), `search.list` (100) | planned (#8) |
+| `find_similar_channels(channel, limit=10)` | FR-2 | No | Public | `channels.list` (1), `search.list` (100), `playlistItems.list` (1) | planned (#9) |
+| `recommend_videos(limit=10)` | FR-3 | No | Sign-in (read-only) | list calls (1 each), `search.list` (100) | planned (#10) |
+| `analyse_engagement(period_a?, period_b?)` | FR-4 | No | Sign-in (read-only) | list calls only, never `search.list` | planned (#11) |
+| `build_playlist_proposal(constraints)` | FR-5 | No | Public | `search.list` (100), `videos.list` (1) | planned (#12) |
+| `create_playlist(proposal_id)` | FR-5 | **Yes** | Sign-in (manage) | `playlists.insert` (50) + `playlistItems.insert` (50 each) | planned (#12) |
+| `auth_status()` | FR-6 | No | None | `channels.list mine=true` (1) | planned (#13) |
+| `get_quota_status(planned_calls?)` | FR-7 | No | None | none | **available** |
 
-Resources: `youtube://video/{id}`, `youtube://channel/{id}`, `youtube://me/likes`, `youtube://me/subscriptions`, `youtube://me/playlists`, `quota://today`.
+Resources (`youtube://video/{id}`, `youtube://channel/{id}`, `youtube://me/*`, `quota://today`) are not yet exposed.
 
-*All tools are planned. Each tool's section is filled in (inputs, outputs, errors, quota) as it is implemented.*
+## get_video_details (FR-8)
+
+**Input:** `video`, a watch, youtu.be, Shorts, embed or live URL, or an 11-character ID.
+
+**Output `data`:**
+- `video`: every `Video` field (see interfaces.md), plus `category_name` and `chapters` (`[{start_seconds, title}]`). Chapters follow YouTube's own rules: start at 0:00, at least 3, increasing.
+- `metadata_only: true` and `summary_guidance`: the client must label its summary as based on metadata (FR-8.2).
+- `untrusted_fields` and `untrusted_note`: SEC-4 warning.
+
+`warnings` flags:
+- no tags;
+- a hidden like count;
+- an unreadable duration;
+- a live or upcoming stream (its duration is not final);
+- a category name that could not be loaded (the video data is still returned).
+
+**Errors:** `invalid_input` (no API call), `video_unavailable`, `quota_budget_exceeded`, `quota_exceeded`, `rate_limited`, `upstream_error`.
+
+**Quota:** 2 units the first time (the category list is then cached), 1 unit after that.
+
+## get_quota_status (FR-7.5)
+
+**Input:** `planned_calls` (optional), e.g. `[{"tool": "find_similar_videos"}, {"tool": "create_playlist", "video_count": 10}]`, at most 50 entries.
+
+**Output `data`:**
+- `quota`: `quota_day` (Pacific), `daily_share`, `used`, `remaining`, `reserved_for_playlists`, `available_for_read_only`, `resets_at`, `exhausted_at_google`, `used_by_tool`.
+- `plan` (only when `planned_calls` is given): `estimated_units`, `read_units`, `write_units`, `available_units`, `fits`.
+  - The rule is the same as the tools' own pre-flight check: reads must fit outside the playlist reserve, and reads plus writes must fit in what remains.
+  - `fits` is false while Google reports the quota as used up.
+
+**Errors:** `invalid_input` for an unknown tool, or for `create_playlist` without `video_count`.
+
+**Quota:** none.
