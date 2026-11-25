@@ -17,6 +17,7 @@ dependencies = [
   "google-auth>=2.30",
   "google-auth-oauthlib>=1.2",
   "keyring>=25",
+  "tzdata>=2024.1",  # Pacific-Time quota day (CON-2) on Windows, which has no system tz database
 ]
 
 [project.optional-dependencies]
