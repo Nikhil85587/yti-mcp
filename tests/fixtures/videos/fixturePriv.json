@@ -1,0 +1,30 @@
+{
+  "kind": "youtube#video",
+  "id": "fixturePriv",
+  "snippet": {
+    "publishedAt": "2025-03-14T10:00:00Z",
+    "channelId": "UCfixtureChannelOne00001",
+    "title": "Private dynamic programming notes",
+    "description": "",
+    "channelTitle": "Fixture Channel One",
+    "categoryId": "27",
+    "liveBroadcastContent": "none",
+    "defaultAudioLanguage": "en"
+  },
+  "contentDetails": {
+    "duration": "PT10M"
+  },
+  "statistics": {
+    "viewCount": "12000",
+    "commentCount": "45",
+    "likeCount": "800"
+  },
+  "topicDetails": {
+    "topicCategories": [
+      "https://en.wikipedia.org/wiki/Knowledge"
+    ]
+  },
+  "status": {
+    "privacyStatus": "private"
+  }
+}

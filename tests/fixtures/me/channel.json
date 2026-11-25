@@ -1,0 +1,30 @@
+{
+  "kind": "youtube#channel",
+  "id": "UCfixtureTestUser0000001",
+  "snippet": {
+    "title": "Test User",
+    "description": "Synthetic signed-in test account.",
+    "customUrl": "@testuser",
+    "publishedAt": "2019-01-01T00:00:00Z"
+  },
+  "contentDetails": {
+    "relatedPlaylists": {
+      "uploads": "UUfixtureTestUser0000001"
+    }
+  },
+  "statistics": {
+    "videoCount": "0",
+    "subscriberCount": "15000",
+    "hiddenSubscriberCount": false
+  },
+  "topicDetails": {
+    "topicCategories": [
+      "https://en.wikipedia.org/wiki/Knowledge"
+    ]
+  },
+  "brandingSettings": {
+    "channel": {
+      "keywords": ""
+    }
+  }
+}

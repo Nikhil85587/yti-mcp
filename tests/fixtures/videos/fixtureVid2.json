@@ -1,0 +1,34 @@
+{
+  "kind": "youtube#video",
+  "id": "fixtureVid2",
+  "snippet": {
+    "publishedAt": "2025-05-02T08:00:00Z",
+    "channelId": "UCfixtureChannelOne00001",
+    "title": "Memoization vs Tabulation Explained",
+    "description": "Comparing two dynamic programming styles.",
+    "channelTitle": "Fixture Channel One",
+    "categoryId": "27",
+    "liveBroadcastContent": "none",
+    "defaultAudioLanguage": "en",
+    "tags": [
+      "dynamic programming",
+      "tabulation"
+    ]
+  },
+  "contentDetails": {
+    "duration": "PT18M5S"
+  },
+  "statistics": {
+    "viewCount": "12000",
+    "commentCount": "45",
+    "likeCount": "800"
+  },
+  "topicDetails": {
+    "topicCategories": [
+      "https://en.wikipedia.org/wiki/Knowledge"
+    ]
+  },
+  "status": {
+    "privacyStatus": "public"
+  }
+}

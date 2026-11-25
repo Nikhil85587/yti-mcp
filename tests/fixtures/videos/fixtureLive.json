@@ -1,0 +1,19 @@
+{
+  "kind": "youtube#video",
+  "id": "fixtureLive",
+  "snippet": {
+    "publishedAt": "2025-07-01T15:00:00Z",
+    "channelId": "UCfixtureChannelTwo00002",
+    "title": "Live study session",
+    "description": "A synthetic live stream that has not ended yet.",
+    "channelTitle": "Fixture Channel Two",
+    "categoryId": "27",
+    "liveBroadcastContent": "live",
+    "defaultAudioLanguage": "en",
+    "tags": ["study", "live"]
+  },
+  "contentDetails": { "duration": "P0D" },
+  "statistics": { "viewCount": "300", "likeCount": "20", "commentCount": "4" },
+  "topicDetails": { "topicCategories": ["https://en.wikipedia.org/wiki/Knowledge"] },
+  "status": { "privacyStatus": "public" }
+}

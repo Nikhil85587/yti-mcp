@@ -1,0 +1,29 @@
+{
+  "kind": "youtube#video",
+  "id": "fixtureVid3",
+  "snippet": {
+    "publishedAt": "2025-03-14T10:00:00Z",
+    "channelId": "UCfixtureChannelTwo00002",
+    "title": "Graph Algorithms Crash Course",
+    "description": "Breadth-first search, depth-first search and shortest paths.",
+    "channelTitle": "Fixture Channel Two",
+    "categoryId": "28",
+    "liveBroadcastContent": "none",
+    "defaultAudioLanguage": "en"
+  },
+  "contentDetails": {
+    "duration": "PT1H5M"
+  },
+  "statistics": {
+    "viewCount": "5400",
+    "commentCount": "45"
+  },
+  "topicDetails": {
+    "topicCategories": [
+      "https://en.wikipedia.org/wiki/Knowledge"
+    ]
+  },
+  "status": {
+    "privacyStatus": "public"
+  }
+}
