@@ -1,0 +1,30 @@
+{
+  "kind": "youtube#channel",
+  "id": "UCfixtureChannelOne00001",
+  "snippet": {
+    "title": "Fixture Channel One",
+    "description": "Synthetic algorithms teaching channel.",
+    "customUrl": "@fixturechannelone",
+    "publishedAt": "2019-01-01T00:00:00Z"
+  },
+  "contentDetails": {
+    "relatedPlaylists": {
+      "uploads": "UUfixtureChannelOne00001"
+    }
+  },
+  "statistics": {
+    "videoCount": "3",
+    "subscriberCount": "15000",
+    "hiddenSubscriberCount": false
+  },
+  "topicDetails": {
+    "topicCategories": [
+      "https://en.wikipedia.org/wiki/Knowledge"
+    ]
+  },
+  "brandingSettings": {
+    "channel": {
+      "keywords": "\"dynamic programming\" algorithms"
+    }
+  }
+}

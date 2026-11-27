@@ -1,0 +1,30 @@
+[
+  {
+    "snippet": {
+      "publishedAt": "2025-05-02T08:00:00Z",
+      "position": 0,
+      "resourceId": {
+        "kind": "youtube#video",
+        "videoId": "fixtureVid2"
+      }
+    },
+    "contentDetails": {
+      "videoId": "fixtureVid2",
+      "videoPublishedAt": "2025-05-02T08:00:00Z"
+    }
+  },
+  {
+    "snippet": {
+      "publishedAt": "2025-03-14T10:00:00Z",
+      "position": 1,
+      "resourceId": {
+        "kind": "youtube#video",
+        "videoId": "fixtureVid1"
+      }
+    },
+    "contentDetails": {
+      "videoId": "fixtureVid1",
+      "videoPublishedAt": "2025-03-14T10:00:00Z"
+    }
+  }
+]

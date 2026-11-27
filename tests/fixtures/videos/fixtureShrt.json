@@ -1,0 +1,34 @@
+{
+  "kind": "youtube#video",
+  "id": "fixtureShrt",
+  "snippet": {
+    "publishedAt": "2025-03-14T10:00:00Z",
+    "channelId": "UCfixtureChannelTwo00002",
+    "title": "Dynamic programming in 60 seconds #shorts",
+    "description": "#shorts",
+    "channelTitle": "Fixture Channel Two",
+    "categoryId": "27",
+    "liveBroadcastContent": "none",
+    "defaultAudioLanguage": "en",
+    "tags": [
+      "shorts",
+      "dynamic programming"
+    ]
+  },
+  "contentDetails": {
+    "duration": "PT45S"
+  },
+  "statistics": {
+    "viewCount": "12000",
+    "commentCount": "45",
+    "likeCount": "800"
+  },
+  "topicDetails": {
+    "topicCategories": [
+      "https://en.wikipedia.org/wiki/Knowledge"
+    ]
+  },
+  "status": {
+    "privacyStatus": "public"
+  }
+}
