@@ -8,20 +8,20 @@ An [MCP](https://modelcontextprotocol.io) server that lets any MCP-compatible AI
 
 SE Lab project, IIIT Bangalore. Requirements: [docs/srs/SRS.docx](docs/srs/SRS.docx) (v0.4).
 
-**Status:** Stage 1 (Requirements). The repository, CI and documentation are set up. Implementation starts in later stages.
+**Status:** The core server is in place: all tools are registered over MCP stdio, and the provider, quota ledger and error contract work. FR-1 to FR-6 are in progress.
 
-## Planned features
+## Features
 
-| ID | Feature | MCP tool |
-|---|---|---|
-| FR-1 | Similar videos | `find_similar_videos` |
-| FR-2 | Similar channels | `find_similar_channels` |
-| FR-3 | Recommendations | `recommend_videos` |
-| FR-4 | Engagement analysis | `analyse_engagement` |
-| FR-5 | Playlist creation (with confirmation) | `build_playlist_proposal`, `create_playlist` |
-| FR-6 | Sign-in and account status | `auth_status` |
-| FR-7 | Quota management | `get_quota_status` |
-| FR-8 | Video summary data | `get_video_details` |
+| ID | Feature | MCP tool | Status |
+|---|---|---|---|
+| FR-1 | Similar videos | `find_similar_videos` | planned |
+| FR-2 | Similar channels | `find_similar_channels` | planned |
+| FR-3 | Recommendations | `recommend_videos` | planned |
+| FR-4 | Engagement analysis | `analyse_engagement` | planned |
+| FR-5 | Playlist creation (with confirmation) | `build_playlist_proposal`, `create_playlist` | planned |
+| FR-6 | Sign-in and account status | `auth_status` | planned |
+| FR-7 | Quota management | `get_quota_status` | available |
+| FR-8 | Video summary data | `get_video_details` | available |
 
 ## Development setup
 
@@ -35,15 +35,46 @@ cd yti-mcp
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -e ".[dev]"
-pytest
+pytest                    # offline: fixtures only, never the live API
+yti serve                 # start the MCP server on stdio
+yti quota                 # today's quota usage
 ```
 
-Configuration will come from environment variables (see [.env.example](.env.example)). **Never commit real keys or tokens.**
+### Connect an MCP client
+
+Point any MCP client that supports stdio servers at the `yti` command. A typical `mcpServers` entry:
+
+```json
+{
+  "mcpServers": {
+    "yti": {
+      "command": "<path-to-repo>/.venv/bin/yti",
+      "args": ["serve"],
+      "env": { "YTI_PROVIDER": "fixture" }
+    }
+  }
+}
+```
+
+On Windows the command is `<path-to-repo>\.venv\Scripts\yti.exe`. To use real YouTube data, set `YTI_PROVIDER=live` and `YTI_API_KEY` in the client's `env`. Never commit them.
+
+### Configuration
+
+Settings come from real environment variables (see [.env.example](.env.example)); `.env` files are not loaded. Set them in your MCP client's `env` block or in your shell. Invalid values stop the server with a clear message. **Never commit real keys or tokens.**
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `YTI_PROVIDER` | `fixture` | `fixture` (offline test data) or `live` (YouTube Data API v3) |
+| `YTI_API_KEY` | none | API key for public data (live provider only) |
+| `YTI_DAILY_SHARE` | `2000` | This installation's share of the 10,000-unit daily quota, at most 10000 (CON-2) |
+| `YTI_PLAYLIST_RESERVE` | `1000` | Units kept back for playlist creation, at most the share (FR-7.4) |
+| `YTI_REGION` | `IN` | 2-letter country code for category names |
+| `YTI_DATA_DIR` | `~/.yti-mcp` | Quota ledger and cache. `yti purge` deletes the cache and keeps the ledger. |
 
 ## Repository layout
 
 ```
-src/yti_mcp/      server package (to be implemented)
+src/yti_mcp/      server.py (MCP wiring), tools/, providers/ (SE-6), quota.py, models.py, errors.py
 tests/            unit/ integration/ system/ + fixtures/
 skills/           Agent Skills: video-to-playlist, local-check, brain-ingest/refine/query
 brain/            second brain (Obsidian vault, PARA)
@@ -55,7 +86,8 @@ scripts/          CI validators for SKILL.md files and brain notes
 
 - [AGENTS.md](AGENTS.md): rules for AI coding agents and humans working in this repo
 - [CONTRIBUTING.md](CONTRIBUTING.md): branching strategy, PRs, reviews
-- [docs/tools.md](docs/tools.md): planned MCP tools
+- [docs/interfaces.md](docs/interfaces.md): shared contracts (envelope, error codes, models, provider)
+- [docs/tools.md](docs/tools.md): MCP tool reference
 - [docs/adr/](docs/adr/): architecture decision records
 - [docs/development-plan.md](docs/development-plan.md) · [docs/traceability.md](docs/traceability.md)
 

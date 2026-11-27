@@ -10,10 +10,10 @@ requirement → issue → PR → test → skill → brain note. Update this in e
 | FR-4 Engagement analysis | #11 | | | video-to-playlist (step 5) | [project-statement](../brain/resources/project-statement.md), [engagement-trend-timestamps](../brain/inbox/engagement-trend-timestamps.md), [engagement-period-comparison-and-buckets](../brain/inbox/engagement-period-comparison-and-buckets.md) |
 | FR-5 Playlist creation | #12 | | | video-to-playlist | project-statement |
 | FR-6 Auth and account status | #13 | | | | |
-| FR-7 Quota management | #14 | | | video-to-playlist (SK-1.1) | [youtube-api-quota](../brain/areas/youtube-api-quota.md) |
-| FR-8 Video summary | #15 | | | video-to-playlist (step 1), local-check | project-statement |
-| SE-6 Provider interface | #7 | | | | ADR-0002 |
-| TQ-4 / SEC-1..5 | #16 | | | | |
+| FR-7 Quota management | #14 | | `tests/unit/test_quota.py`, `tests/integration/test_quota_guard.py`, `tests/system/test_mcp_server.py` (quota) | video-to-playlist (SK-1.1) | [youtube-api-quota](../brain/areas/youtube-api-quota.md), [quota-preflight-rejection](../brain/inbox/quota-preflight-rejection.md) |
+| FR-8 Video summary | #15 | | `tests/unit/test_chapters.py`, `tests/system/test_mcp_server.py` (get_video_details) | video-to-playlist (step 1), local-check | [metadata-only-video-summaries](../brain/inbox/metadata-only-video-summaries.md) |
+| SE-6 Provider interface | #7 | | `tests/integration/test_live_provider.py`, `tests/integration/test_fixture_provider.py` | | ADR-0002, [interfaces](interfaces.md) |
+| TQ-4 / SEC-1..5 | #16 | | Partial: `tests/integration/test_live_provider.py` (quotaExceeded, rate limits, youtubeSignupRequired, expired sign-in), `tests/unit/test_ids.py` (SEC-3), `tests/system/test_mcp_server.py` (SEC-4 injection fixture) | | |
 | SK-1 video-to-playlist | #17 | | | video-to-playlist | project-statement |
 | SK-2 local-check | #6 | | | local-check | [sdlc-requirements](../brain/resources/sdlc-requirements.md) |
 | SK-3 brain-ingest | #1 | | `scripts/validate_brain.py`, [skill-evaluations](skill-evaluations.md) | brain-ingest | [sdlc-requirements](../brain/resources/sdlc-requirements.md) |
