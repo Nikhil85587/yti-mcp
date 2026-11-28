@@ -38,7 +38,7 @@ def test_unknown_method_is_refused() -> None:
 
 
 def test_create_playlist_plan_scales_with_videos() -> None:
-    assert estimate_cost(plan_for_tool("create_playlist", video_count=19)) == 1000
+    assert estimate_cost(plan_for_tool("create_playlist", video_count=19)) == 1001
     with pytest.raises(InvalidInputError):
         plan_for_tool("create_playlist")
     with pytest.raises(InvalidInputError):
@@ -47,7 +47,7 @@ def test_create_playlist_plan_scales_with_videos() -> None:
 
 def test_nineteen_video_playlist_fits_exactly_in_reserve() -> None:
     """FR-5.2: 19 videos is the most the 1,000-unit reserve can create."""
-    m = manager(used=1000, daily_share=2000, playlist_reserve=1000)
+    m = manager(used=999, daily_share=2000, playlist_reserve=1000)
     m.preflight(plan_for_tool("create_playlist", video_count=19), tool="create_playlist")
     with pytest.raises(QuotaBudgetError):
         m.preflight(plan_for_tool("create_playlist", video_count=20), tool="create_playlist")

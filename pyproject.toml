@@ -40,12 +40,17 @@ packages = ["src/yti_mcp"]
 line-length = 100
 target-version = "py311"
 src = ["src", "tests", "scripts"]
+extend-exclude = [
+  "05-12-playlist-proposal/**",
+  "06-17-video-to-playlist/**",
+  "07-6-local-check/**",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S"]
 
 [tool.ruff.lint.per-file-ignores]
-"files/tests/**" = ["S101", "S106"]
+"tests/**" = ["S101", "S106"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

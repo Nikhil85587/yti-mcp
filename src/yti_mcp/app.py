@@ -6,7 +6,11 @@ with a fixture provider and an in-memory ledger.
 
 from __future__ import annotations
 
+import sqlite3
+import threading
+from _thread import LockType
 from dataclasses import dataclass, field
+from time import monotonic
 
 from yti_mcp.config import Settings
 from yti_mcp.providers import FixtureProvider, LiveProvider, YouTubeProvider
@@ -20,9 +24,13 @@ class AppContext:
     quota: QuotaManager
     _categories: dict[str, str] | None = field(default=None, repr=False)
 
+    proposal_database: sqlite3.Connection | None = field(default=None, repr=False)
+    proposal_lock: LockType = field(default_factory=threading.Lock, repr=False)
+    _categories_fetched: float = field(default=0.0, repr=False)
+
     @property
     def categories_cached(self) -> bool:
-        return self._categories is not None
+        return self._categories is not None and monotonic() - self._categories_fetched < 86400
 
     def category_name(self, category_id: str | None) -> str | None:
         """Category name for the configured region (SRS §6.4). The list is fetched once
@@ -33,9 +41,12 @@ class AppContext:
         """
         if category_id is None:
             return None
-        if self._categories is None:
-            self._categories = self.provider.list_video_categories(self.settings.region)
-        return self._categories.get(category_id)
+        categories = self._categories
+        if categories is None or monotonic() - self._categories_fetched >= 86400:
+            categories = self.provider.list_video_categories(self.settings.region)
+            self._categories = categories
+            self._categories_fetched = monotonic()
+        return categories.get(category_id)
 
 
 def build_context(settings: Settings | None = None) -> AppContext:
@@ -50,7 +61,6 @@ def build_context(settings: Settings | None = None) -> AppContext:
     )
     provider: YouTubeProvider
     if settings.provider == "live":
-        from yti_mcp.public_cache import PublicCache
         from yti_mcp.oauth import OAuth
 
         oauth = OAuth(settings.data_dir)
