@@ -29,3 +29,6 @@ One line per skill run or significant change: `YYYY-MM-DD | skill | who | what`.
 
 - 2026-11-28 | implementation | HanishPenumarti (AI-assisted) | Recorded [[2026-11-28-a1-similarity]] for #4, #8 and #9.
 - 2026-11-28 | Implementation draft for #13 | [[13-oauth]]
+- 2026-11-28 | Implementation draft for #12 | [[12-playlist-proposal]]
+- 2026-11-28 | Implementation draft for #17 | [[17-video-to-playlist]]
+- 2026-11-28 | Implementation draft for #6 | [[6-local-check]]

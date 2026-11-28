@@ -148,11 +148,13 @@ def build_playlist_proposal(ctx: AppContext, constraints: PlaylistConstraints) -
         extract_video_id(vid)
     for channel in constraints.exclude_channels:
         parse_channel_ref(channel)
-    raise _todo("build_playlist_proposal (FR-5)", 12)
+    from yti_mcp.playlist_write import propose
+
+    return propose(ctx, constraints)
 
 
 @tool_handler("create_playlist")
-def create_playlist(ctx: AppContext, proposal_id: str) -> ToolResult:
+def create_playlist(ctx: AppContext, proposal_id: str, confirmation: str = "") -> ToolResult:
     if not isinstance(proposal_id, str) or not proposal_id.strip():
         raise InvalidInputError("proposal_id is required.", details={"parameter": "proposal_id"})
     if len(proposal_id) > 100:
@@ -161,7 +163,9 @@ def create_playlist(ctx: AppContext, proposal_id: str) -> ToolResult:
             next_step="Pass the proposal_id returned by build_playlist_proposal.",
             details={"parameter": "proposal_id"},
         )
-    raise _todo("create_playlist (FR-5)", 12)
+    from yti_mcp.playlist_write import create
+
+    return create(ctx, proposal_id, confirmation)
 
 
 @tool_handler("auth_status")

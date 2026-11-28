@@ -84,7 +84,7 @@ TOOL_PLANS: dict[str, tuple[str, ...]] = {
         *("playlistItems.list",) * 10,
         "videoCategories.list",
     ),
-    "build_playlist_proposal": ("search.list", "videos.list"),
+    "build_playlist_proposal": ("search.list", "videos.list", *("channels.list",) * 50),
     "auth_status": ("channels.list",),
     "get_quota_status": (),
 }
@@ -115,7 +115,7 @@ def plan_for_tool(tool: str, *, video_count: int | None = None) -> tuple[str, ..
                 "create_playlist estimates need video_count.",
                 details={"parameter": "planned_calls"},
             )
-        return ("playlists.insert", *("playlistItems.insert",) * video_count)
+        return ("channels.list", "playlists.insert", *("playlistItems.insert",) * video_count)
     if tool not in TOOL_PLANS:
         raise InvalidInputError(
             f"Unknown tool {tool!r} in planned_calls.",
