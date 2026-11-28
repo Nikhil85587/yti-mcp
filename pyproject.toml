@@ -46,6 +46,7 @@ select = ["E", "F", "I", "B", "UP", "S"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S106"]  # asserts; obviously fake tokens in mocked HTTP tests
+"tests/**/*.py" = ["S101"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -55,8 +56,7 @@ addopts = "-m 'not live'"
 markers = [
   "live: calls the real YouTube API; runs only in the scheduled live-tests workflow (TQ-5)",
 ]
-[tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["S101"]
+
 [tool.mypy]
 python_version = "3.11"
 files = ["src"]
