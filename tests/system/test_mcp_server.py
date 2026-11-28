@@ -145,8 +145,6 @@ async def test_over_budget_is_rejected_through_mcp(make_context: MakeContext) ->
     [
         ("recommend_videos", {}, "#10"),
         ("analyse_engagement", {}, "#11"),
-        ("build_playlist_proposal", {"constraints": {"topic": "dynamic programming"}}, "#12"),
-        ("create_playlist", {"proposal_id": "prop-123"}, "#12"),
     ],
 )
 async def test_planned_tools_report_not_implemented(

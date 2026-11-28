@@ -41,10 +41,12 @@ class AppContext:
         """
         if category_id is None:
             return None
-        if not self.categories_cached:
-            self._categories = self.provider.list_video_categories(self.settings.region)
+        categories = self._categories
+        if categories is None or monotonic() - self._categories_fetched >= 86400:
+            categories = self.provider.list_video_categories(self.settings.region)
+            self._categories = categories
             self._categories_fetched = monotonic()
-        return self._categories.get(category_id)
+        return categories.get(category_id)
 
 
 def build_context(settings: Settings | None = None) -> AppContext:
