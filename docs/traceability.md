@@ -4,8 +4,8 @@ requirement → issue → PR → test → skill → brain note. Update this in e
 
 | Requirement | Issue | PR | Tests | Skill | Brain note |
 |---|---|---|---|---|---|
-| FR-1 Similar videos | #8 | | test_video_similarity.py, test_similar_videos.py, test_mcp_server.py | video-to-playlist | [Engagement tiebreaker](../brain/inbox/similar-video-engagement-tiebreaker.md), [ADR-0003](adr/0003-similarity-ranking.md) |
-| FR-2 Similar channels | #9 | | test_similar_channels.py, test_mcp_server.py | | [Channel eligibility](../brain/inbox/similar-channel-candidate-eligibility.md), [ADR-0003](adr/0003-similarity-ranking.md) |
+| FR-1 Similar videos | #8 | #35 | test_video_similarity.py, test_similar_videos.py, test_mcp_server.py | video-to-playlist | [Engagement tiebreaker](../brain/inbox/similar-video-engagement-tiebreaker.md), [ADR-0003](adr/0003-similarity-ranking.md) |
+| FR-2 Similar channels | #9 | #36 | test_similar_channels.py, test_mcp_server.py | | [Channel eligibility](../brain/inbox/similar-channel-candidate-eligibility.md), [ADR-0003](adr/0003-similarity-ranking.md) |
 | FR-3 Recommendations | #10 | | | | [project-statement](../brain/resources/project-statement.md), [recommendation-diversity](../brain/inbox/recommendation-diversity.md), [recommendation-channel-cap-and-cold-start](../brain/inbox/recommendation-channel-cap-and-cold-start.md) |
 | FR-4 Engagement analysis | #11 | | | video-to-playlist (step 5) | [project-statement](../brain/resources/project-statement.md), [engagement-trend-timestamps](../brain/inbox/engagement-trend-timestamps.md), [engagement-period-comparison-and-buckets](../brain/inbox/engagement-period-comparison-and-buckets.md) |
 | FR-5 Playlist creation | #12 | | | video-to-playlist | project-statement |
@@ -21,3 +21,15 @@ requirement → issue → PR → test → skill → brain note. Update this in e
 | SK-4 / SK-5 brain-refine/query | #5 | | | brain-refine, brain-query | sdlc-requirements |
 | SE-2 Design docs | #3 | | | | |
 | SB-2 Stage review | #2 | | | | [stage-1-requirements](../brain/projects/stage-1-requirements.md), [stage-1-review](../brain/projects/stage-1-review.md) ||
+
+## FR-1 and FR-2 verification on merged main
+
+Hanish ran the targeted offline checks on Windows on 2026-11-28 at commit [48beab2](https://github.com/Nikhil85587/yti-mcp/commit/48beab2b3611fdd80f0e0b6cde37735ff5f09c48) using Python 3.12.14 and pytest 9.2.0. The MCP and integration tests used synthetic fixtures.
+
+| Check | Result | Elapsed |
+|---|---:|---:|
+| FR-1 MCP call with a seed video URL | 1 passed | 0.90 s |
+| FR-2 MCP calls with a channel handle, ID and URL | 3 passed | 0.67 s |
+| Video scoring and filtering, channel discovery and eligibility, quota boundaries | 12 passed | 0.11 s |
+
+All 16 selected cases passed. The run covered offline behavior and used no live YouTube data.
