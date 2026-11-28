@@ -8,7 +8,7 @@ An [MCP](https://modelcontextprotocol.io) server that lets any MCP-compatible AI
 
 SE Lab project, IIIT Bangalore. Requirements: [docs/srs/SRS.docx](docs/srs/SRS.docx) (v0.4).
 
-**Status:** The core server is in place: all tools are registered over MCP stdio, and the provider, quota ledger and error contract work. FR-1 and FR-2 are available. FR-3 to FR-6 are in progress.
+**Status:** The core server is in place: all tools are registered over MCP stdio, and the provider, quota ledger and error contract work. FR-1, FR-2 and FR-5 to FR-8 are available. FR-3 and FR-4 are in progress.
 
 ## Features
 
@@ -18,8 +18,8 @@ SE Lab project, IIIT Bangalore. Requirements: [docs/srs/SRS.docx](docs/srs/SRS.d
 | FR-2 | Similar channels | `find_similar_channels` | available |
 | FR-3 | Recommendations | `recommend_videos` | planned |
 | FR-4 | Engagement analysis | `analyse_engagement` | planned |
-| FR-5 | Playlist creation (with confirmation) | `build_playlist_proposal`, `create_playlist` | planned |
-| FR-6 | Sign-in and account status | `auth_status` | planned |
+| FR-5 | Playlist creation (with confirmation) | `build_playlist_proposal`, `create_playlist` | available |
+| FR-6 | Sign-in and account status | `auth_status` | available |
 | FR-7 | Quota management | `get_quota_status` | available |
 | FR-8 | Video summary data | `get_video_details` | available |
 
@@ -70,6 +70,8 @@ Settings come from real environment variables (see [.env.example](.env.example))
 | `YTI_PLAYLIST_RESERVE` | `1000` | Units kept back for playlist creation, at most the share (FR-7.4) |
 | `YTI_REGION` | `IN` | 2-letter country code for category names |
 | `YTI_DATA_DIR` | `~/.yti-mcp` | Quota ledger and cache. `yti purge` deletes the cache and keeps the ledger. |
+| `YTI_PLAYLIST_TOLERANCE` | `0.10` | Allowed proportional difference from the requested playlist duration (0–1) |
+| `YTI_CLIENT_APPROVES_WRITES` | unset | Set to `1` only when the MCP client enforces per-call human approval for playlist writes |
 
 ## Repository layout
 

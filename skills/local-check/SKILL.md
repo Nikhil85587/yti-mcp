@@ -1,19 +1,16 @@
 ---
 name: local-check
-description: Confirm the YTI-MCP project works on this machine by building it, running the test suite against fixtures, starting the MCP server and calling one read-only tool, then reporting pass or fail per step (SK-2). Use after cloning, after pulling changes, or before a demo.
+description: Check a fresh YTI-MCP checkout on Windows, macOS or Linux. Install it, run its offline suite, launch the stdio server and verify a read-only MCP call.
 ---
 
-# local-check
+# Local check
 
-Status: draft (Stage 2 deliverable). The commands below are planned and work once the server exists. Distilled from [[sdlc-requirements]].
+From the repository root in an activated Python 3.11+ virtual environment, run each step in order. See [[sdlc-requirements]]. Use the same Python interpreter for all three commands.
 
-Never call the live YouTube API unless the user explicitly passes a live flag (SK-2.1).
-Works on Windows, macOS and Linux (SK-2.2).
-
-| Step | Command | Pass when |
+| Step | Command | Evidence |
 |---|---|---|
-| 1. Build | `python -m pip install -e ".[dev]"` | exit code 0 |
-| 2. Tests | `python -m pytest` | exit code 0 |
-| 3. Start server | `python -m yti_mcp serve` (with `YTI_PROVIDER=fixture`) | process starts and waits on stdio |
-| 4. Read-only fetch | call MCP tool `get_video_details` with `fixtureVid1` | `ok: true` |
-| 5. Report | table with PASS or FAIL per step | the failing command's output is shown |
+| Install | `python -m pip install -e ".[dev]"` | Successful installation |
+| Offline suite | `python -m pytest` | Exit code and pass count |
+| Start and fetch | `python scripts/check_stdio.py` | Successful MCP initialization followed by a successful read of fixtureVid1 |
+
+The probe starts a fixture-mode child process with synthetic data, even when the parent shell uses live mode. It closes the child at the end. Report PASS, FAIL or SKIPPED for each step, the first failing command and its diagnostic. Keep API keys and environment dumps out of the report.

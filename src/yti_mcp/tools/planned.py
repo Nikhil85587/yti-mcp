@@ -148,11 +148,13 @@ def build_playlist_proposal(ctx: AppContext, constraints: PlaylistConstraints) -
         extract_video_id(vid)
     for channel in constraints.exclude_channels:
         parse_channel_ref(channel)
-    raise _todo("build_playlist_proposal (FR-5)", 12)
+    from yti_mcp.playlist_write import propose
+
+    return propose(ctx, constraints)
 
 
 @tool_handler("create_playlist")
-def create_playlist(ctx: AppContext, proposal_id: str) -> ToolResult:
+def create_playlist(ctx: AppContext, proposal_id: str, confirmation: str = "") -> ToolResult:
     if not isinstance(proposal_id, str) or not proposal_id.strip():
         raise InvalidInputError("proposal_id is required.", details={"parameter": "proposal_id"})
     if len(proposal_id) > 100:
@@ -161,9 +163,25 @@ def create_playlist(ctx: AppContext, proposal_id: str) -> ToolResult:
             next_step="Pass the proposal_id returned by build_playlist_proposal.",
             details={"parameter": "proposal_id"},
         )
-    raise _todo("create_playlist (FR-5)", 12)
+    from yti_mcp.playlist_write import create
+
+    return create(ctx, proposal_id, confirmation)
 
 
 @tool_handler("auth_status")
 def auth_status(ctx: AppContext) -> ToolResult:
-    raise _todo("auth_status (FR-6)", 13)
+    from yti_mcp.oauth import READ, OAuth
+
+    if ctx.settings.provider == "live":
+        session = OAuth(ctx.settings.data_dir).load()
+        scopes = list(session["granted"]) if session else []
+    else:
+        scopes = [READ] if getattr(ctx.provider, "signed_in", False) else []
+    has_channel = False
+    if scopes:
+        ctx.quota.preflight(plan_for_tool("auth_status"), tool="auth_status")
+        has_channel = ctx.provider.get_my_channel() is not None
+    return ToolResult(
+        {"signed_in": bool(scopes), "scopes": scopes, "has_channel": has_channel},
+        "Signed in." if scopes else "Signed out.",
+    )

@@ -115,7 +115,7 @@ async def test_quota_status_and_plan_estimate(ctx: AppContext) -> None:
     )
     assert result["data"]["quota"]["used"] == 2
     plan = result["data"]["plan"]
-    assert plan["estimated_units"] == 2 + 102 + 101 + 50 + 8 * 50
+    assert plan["estimated_units"] == 2 + 102 + 151 + 1 + 50 + 8 * 50
     assert plan["fits"] is True
 
 
@@ -145,9 +145,6 @@ async def test_over_budget_is_rejected_through_mcp(make_context: MakeContext) ->
     [
         ("recommend_videos", {}, "#10"),
         ("analyse_engagement", {}, "#11"),
-        ("build_playlist_proposal", {"constraints": {"topic": "dynamic programming"}}, "#12"),
-        ("create_playlist", {"proposal_id": "prop-123"}, "#12"),
-        ("auth_status", {}, "#13"),
     ],
 )
 async def test_planned_tools_report_not_implemented(
@@ -250,7 +247,7 @@ async def test_quota_plan_checks_reads_against_reserve(make_context: MakeContext
         },
     )
     plan = result["data"]["plan"]
-    assert (plan["read_units"], plan["write_units"]) == (203, 150)
+    assert (plan["read_units"], plan["write_units"]) == (254, 150)
     assert plan["fits"] is False
     assert plan["available_units"] == 150
 
@@ -301,3 +298,87 @@ async def test_similar_channels_through_mcp(ctx: AppContext, channel: str) -> No
     assert [c["id"] for c in channels] == ["UCfixtureChannelTwo00002"]
     assert len(channels[0]["top_features"]) == 3
     assert provider_calls(ctx).count("search.list") == 2
+
+
+async def test_fixture_auth_status(ctx: AppContext) -> None:
+    result = await call(ctx, "auth_status", {})
+    assert result["ok"] and result["data"]["signed_in"]
+
+
+async def test_playlist_proposal_requires_approval(
+    ctx: AppContext, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("YTI_CLIENT_APPROVES_WRITES", raising=False)
+    proposal = await call(
+        ctx,
+        "build_playlist_proposal",
+        {
+            "constraints": {
+                "topic": "algorithms",
+                "candidate_video_ids": ["fixtureVid1"],
+                "video_count": 1,
+                "total_minutes": 15,
+            }
+        },
+    )
+    assert proposal["ok"] is True
+    assert proposal["data"]["creation_units"] == 101
+    result = await call(ctx, "create_playlist", {"proposal_id": proposal["data"]["proposal_id"]})
+    assert result["ok"] is False
+    assert result["error"]["code"] == "invalid_input"
+    assert "playlists.insert" not in provider_calls(ctx)
+
+
+async def test_confirmed_playlist_is_created_once(
+    ctx: AppContext, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("YTI_CLIENT_APPROVES_WRITES", "1")
+    proposal = await call(
+        ctx,
+        "build_playlist_proposal",
+        {
+            "constraints": {
+                "topic": "algorithms",
+                "candidate_video_ids": ["fixtureVid1"],
+                "video_count": 1,
+                "total_minutes": 15,
+            }
+        },
+    )
+    result = await call(ctx, "create_playlist", {"proposal_id": proposal["data"]["proposal_id"]})
+    assert result["ok"] is True
+    assert result["data"]["added"] == ["fixtureVid1"]
+    await call(ctx, "create_playlist", {"proposal_id": proposal["data"]["proposal_id"]})
+    calls = provider_calls(ctx)
+    assert calls.count("playlists.insert") == 1
+    assert calls.count("playlistItems.insert") == 1
+
+
+async def test_uncertain_playlist_item_write_is_not_retried(
+    ctx: AppContext, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("YTI_CLIENT_APPROVES_WRITES", "1")
+    provider = ctx.provider
+    assert isinstance(provider, FixtureProvider)
+    provider.failures["playlistItems.insert"] = UpstreamError("Outcome unknown.")
+    proposal = await call(
+        ctx,
+        "build_playlist_proposal",
+        {
+            "constraints": {
+                "topic": "algorithms",
+                "candidate_video_ids": ["fixtureVid1"],
+                "video_count": 1,
+                "total_minutes": 15,
+            }
+        },
+    )
+    proposal_id = proposal["data"]["proposal_id"]
+
+    first = await call(ctx, "create_playlist", {"proposal_id": proposal_id})
+    calls_after_failure = provider_calls(ctx).copy()
+    retry = await call(ctx, "create_playlist", {"proposal_id": proposal_id})
+
+    assert first["error"]["code"] == "upstream_error"
+    assert retry["error"]["code"] == "upstream_error"
+    assert provider_calls(ctx) == calls_after_failure

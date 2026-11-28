@@ -9,7 +9,7 @@ from pathlib import Path
 
 from yti_mcp import __version__
 from yti_mcp.config import Settings
-from yti_mcp.errors import YTIError
+from yti_mcp.errors import InvalidInputError, YTIError
 from yti_mcp.quota import QuotaLedger, QuotaManager
 
 
@@ -27,6 +27,9 @@ def main(argv: list[str] | None = None) -> int:
     auth = sub.add_parser("auth", help="sign in, sign out, or show sign-in status (FR-6)")
     auth.add_argument("action", choices=["login", "logout", "status"])
 
+    auth.add_argument(
+        "--manage", action="store_true", help="complete a pending playlist scope upgrade"
+    )
     args = parser.parse_args(argv)
     try:
         return _dispatch(args)
@@ -48,8 +51,23 @@ def _dispatch(args: argparse.Namespace) -> int:
     if args.command == "purge":
         return _purge(settings, assume_yes=args.yes)
 
-    print(f"'yti auth {args.action}' is not implemented yet (issue #13).", file=sys.stderr)
-    return 2
+    from yti_mcp.app import build_context
+    from yti_mcp.oauth import OAuth
+    from yti_mcp.tools.planned import auth_status
+
+    oauth = OAuth(settings.data_dir)
+    if args.action == "status":
+        result = auth_status(build_context(settings))
+        print(json.dumps(result, indent=2))
+        return 0 if result["ok"] else 1
+    if args.manage and args.action != "login":
+        raise InvalidInputError("--manage is only valid for login.")
+    if args.action == "login":
+        oauth.login(args.manage)
+    else:
+        oauth.logout()
+    print("Signed in." if args.action == "login" else "Signed out.")
+    return 0
 
 
 def _quota(settings: Settings) -> int:
@@ -74,17 +92,24 @@ def _purge(settings: Settings, *, assume_yes: bool) -> int:
     YTI_DATA_DIR might point somewhere that holds other files."""
     db = settings.db_path
     targets = [p for p in (db, _suffixed(db, "-wal"), _suffixed(db, "-shm")) if p.exists()]
-    # TODO(#13): add the keyring tokens once OAuth lands.
-    if not targets:
+    from yti_mcp.oauth import OAuth
+
+    oauth = OAuth(settings.data_dir)
+    has_token = oauth.load() is not None
+    if not targets and not has_token:
         print("Nothing to delete: no local cache or proposals found.")
         return 0
     if not assume_yes:
         listing = "\n".join(f"  {p}" for p in targets)
+        if has_token:
+            listing += "\n  Stored OAuth session (OS keyring)"
         answer = input(f"Delete these files? This cannot be undone.\n{listing}\n[y/N] ")
         if answer.strip().lower() not in {"y", "yes"}:
             print("Cancelled.")
             return 1
     try:
+        if has_token:
+            oauth.forget()
         for path in targets:
             path.unlink()
     except OSError as exc:
