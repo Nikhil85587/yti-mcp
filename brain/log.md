@@ -28,3 +28,4 @@ One line per skill run or significant change: `YYYY-MM-DD | skill | who | what`.
 - 2026-11-26 | ai-session | Nikhil85587 (AI-assisted) | Core MCP server, provider and quota; recorded in [[2026-11-26-core-server]]
 
 - 2026-11-28 | implementation | HanishPenumarti (AI-assisted) | Recorded [[2026-11-28-a1-similarity]] for #4, #8 and #9.
+- 2026-11-28 | Implementation draft for #13 | [[13-oauth]]

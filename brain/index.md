@@ -45,3 +45,4 @@ See [[2026-11-20-vault-setup]] for a worked query. During Stage 2, use `brain-re
 ## Implementation sessions
 
 - [[2026-11-28-a1-similarity|Video and channel similarity implementation]]
+- [[13-oauth]]

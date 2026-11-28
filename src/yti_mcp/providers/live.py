@@ -68,6 +68,7 @@ class LiveProvider:
         api_key: str | None,
         on_call: CallHook,
         token_provider: TokenProvider | None = None,
+        write_token_provider: TokenProvider | None = None,
         timeout: float = 10.0,
         max_retries: int = 3,
         transport: httpx.BaseTransport | None = None,
@@ -76,6 +77,7 @@ class LiveProvider:
         self._api_key = api_key
         self._on_call = on_call
         self._token_provider = token_provider
+        self._write_token_provider = write_token_provider
         self._timeout = timeout
         self._max_retries = max_retries
         self._sleep = sleep
@@ -119,7 +121,10 @@ class LiveProvider:
         is_read = http_method == "GET"
         attempt = 0
         while True:
-            headers = self._headers(auth)
+            if not is_read and auth == "oauth" and self._write_token_provider:
+                headers = {"Authorization": f"Bearer {self._write_token_provider()}"}
+            else:
+                headers = self._headers(auth)
             self._on_call(api_method)  # record before sending (FR-7.2)
             retry_after: float | None = None
             cause: Exception | None = None
@@ -271,12 +276,15 @@ class LiveProvider:
             i["id"]["channelId"] for i in data.get("items", []) if "channelId" in i.get("id", {})
         ]
 
-    def list_playlist_items(self, playlist_id: str, *, max_results: int = 50) -> list[PlaylistItem]:
+    def list_playlist_items(
+        self, playlist_id: str, *, max_results: int = 50, signed_in: bool = False
+    ) -> list[PlaylistItem]:
         try:
             items = self._paged(
                 "playlistItems.list",
                 "/playlistItems",
                 params={"part": "snippet,contentDetails", "playlistId": playlist_id},
+                auth="oauth" if signed_in else "key",
                 max_results=max_results,
             )
         except NotFoundError:

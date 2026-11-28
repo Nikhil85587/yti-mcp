@@ -147,7 +147,6 @@ async def test_over_budget_is_rejected_through_mcp(make_context: MakeContext) ->
         ("analyse_engagement", {}, "#11"),
         ("build_playlist_proposal", {"constraints": {"topic": "dynamic programming"}}, "#12"),
         ("create_playlist", {"proposal_id": "prop-123"}, "#12"),
-        ("auth_status", {}, "#13"),
     ],
 )
 async def test_planned_tools_report_not_implemented(
@@ -301,3 +300,8 @@ async def test_similar_channels_through_mcp(ctx: AppContext, channel: str) -> No
     assert [c["id"] for c in channels] == ["UCfixtureChannelTwo00002"]
     assert len(channels[0]["top_features"]) == 3
     assert provider_calls(ctx).count("search.list") == 2
+
+
+async def test_fixture_auth_status(ctx: AppContext) -> None:
+    result = await call(ctx, "auth_status", {})
+    assert result["ok"] and result["data"]["signed_in"]

@@ -9,7 +9,7 @@ requirement → issue → PR → test → skill → brain note. Update this in e
 | FR-3 Recommendations | #10 | | | | [project-statement](../brain/resources/project-statement.md), [recommendation-diversity](../brain/inbox/recommendation-diversity.md), [recommendation-channel-cap-and-cold-start](../brain/inbox/recommendation-channel-cap-and-cold-start.md) |
 | FR-4 Engagement analysis | #11 | | | video-to-playlist (step 5) | [project-statement](../brain/resources/project-statement.md), [engagement-trend-timestamps](../brain/inbox/engagement-trend-timestamps.md), [engagement-period-comparison-and-buckets](../brain/inbox/engagement-period-comparison-and-buckets.md) |
 | FR-5 Playlist creation | #12 | | | video-to-playlist | project-statement |
-| FR-6 Auth and account status | #13 | | | | |
+| FR-6 Auth and account status | #13 | | test_cli.py | | |
 | FR-7 Quota management | #14 | #31, #32 | `tests/unit/test_quota.py`, `tests/integration/test_quota_guard.py`, `tests/system/test_mcp_server.py` (quota) | video-to-playlist (SK-1.1) | [youtube-api-quota](../brain/areas/youtube-api-quota.md), [quota-preflight-rejection](../brain/inbox/quota-preflight-rejection.md) |
 | FR-8 Video summary | #15 | #32 | `tests/unit/test_chapters.py`, `tests/system/test_mcp_server.py` (get_video_details) | video-to-playlist (step 1), local-check | [metadata-only-video-summaries](../brain/inbox/metadata-only-video-summaries.md) |
 | SE-6 Provider interface | #7 | #30 | `tests/integration/test_live_provider.py`, `tests/integration/test_fixture_provider.py` | | ADR-0002, [interfaces](interfaces.md) |

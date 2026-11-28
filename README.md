@@ -19,7 +19,7 @@ SE Lab project, IIIT Bangalore. Requirements: [docs/srs/SRS.docx](docs/srs/SRS.d
 | FR-3 | Recommendations | `recommend_videos` | planned |
 | FR-4 | Engagement analysis | `analyse_engagement` | planned |
 | FR-5 | Playlist creation (with confirmation) | `build_playlist_proposal`, `create_playlist` | planned |
-| FR-6 | Sign-in and account status | `auth_status` | planned |
+| FR-6 | Sign-in and account status | `auth_status` | available |
 | FR-7 | Quota management | `get_quota_status` | available |
 | FR-8 | Video summary data | `get_video_details` | available |
 

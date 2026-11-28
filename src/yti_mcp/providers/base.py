@@ -71,7 +71,9 @@ class YouTubeProvider(Protocol):
         """search.list type=channel (100 units). Returns channel IDs."""
         ...
 
-    def list_playlist_items(self, playlist_id: str, *, max_results: int = 50) -> list[PlaylistItem]:
+    def list_playlist_items(
+        self, playlist_id: str, *, max_results: int = 50, signed_in: bool = False
+    ) -> list[PlaylistItem]:
         """playlistItems.list, paging as needed (1 unit per page of 50). Use a channel's
         ``uploads_playlist_id`` to get its recent uploads (FR-2.2, FR-3.3)."""
         ...

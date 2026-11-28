@@ -151,7 +151,11 @@ class FixtureProvider:
                 hits.append(channel.id)
         return hits[: min(max_results, MAX_IDS_PER_REQUEST)]
 
-    def list_playlist_items(self, playlist_id: str, *, max_results: int = 50) -> list[PlaylistItem]:
+    def list_playlist_items(
+        self, playlist_id: str, *, max_results: int = 50, signed_in: bool = False
+    ) -> list[PlaylistItem]:
+        if signed_in:
+            self._require_user()
         items = self._read("playlists", f"{playlist_id}.json")
         if items is None and playlist_id in self.created_playlists:
             items = [
