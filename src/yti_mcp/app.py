@@ -50,7 +50,12 @@ def build_context(settings: Settings | None = None) -> AppContext:
     )
     provider: YouTubeProvider
     if settings.provider == "live":
+        from yti_mcp.oauth import OAuth
+
+        oauth = OAuth(settings.data_dir)
         provider = LiveProvider(
+            token_provider=oauth.token,
+            write_token_provider=lambda: oauth.token(manage=True),
             api_key=settings.api_key,
             on_call=quota.record_call,
             timeout=settings.request_timeout,

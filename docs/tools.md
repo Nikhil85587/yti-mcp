@@ -11,7 +11,7 @@ Each tool returns the envelope described in [interfaces.md](interfaces.md#2-tool
 | `analyse_engagement(period_a?, period_b?)` | FR-4 | No | Sign-in (read-only) | list calls only, never `search.list` | planned (#11) |
 | `build_playlist_proposal(constraints)` | FR-5 | No | Public | `search.list` (100), `videos.list` (1) | planned (#12) |
 | `create_playlist(proposal_id)` | FR-5 | **Yes** | Sign-in (manage) | `playlists.insert` (50) + `playlistItems.insert` (50 each) | planned (#12) |
-| `auth_status()` | FR-6 | No | None | `channels.list mine=true` (1) | planned (#13) |
+| `auth_status()` | FR-6 | No | None | `channels.list mine=true` (1) | available |
 | `get_quota_status(planned_calls?)` | FR-7 | No | None | none | **available** |
 
 Resources (`youtube://video/{id}`, `youtube://channel/{id}`, `youtube://me/*`, `quota://today`) are not yet exposed.
@@ -75,3 +75,7 @@ The maximum planned cost is 305 units: two searches (200), five seed/discovery l
 requests (5) and up to two list requests per candidate for 50 channels (100).
 The ledger charges actual calls. Both similarity tools propagate provider and quota errors
 through the common error envelope. Titles and channel text remain untrusted data.
+
+## Account setup and status (FR-6)
+
+Register a desktop OAuth client, enable YouTube Data API v3, and store its downloaded JSON outside the checkout. Set YTI_OAUTH_CLIENT_FILE to its absolute path and YTI_PROVIDER=live. Run `yti auth login` and complete consent in the browser. Configure YTI_API_KEY separately for public reads. `auth_status` reports signed_in, scopes and has_channel. After a confirmed playlist request asks for manage access, run `yti auth login --manage` for the same account, then approve again. Use `yti auth logout` to revoke and remove tokens; `yti purge` deletes local working data and credentials. A channel lookup costs one unit. Auth errors include the recovery action.

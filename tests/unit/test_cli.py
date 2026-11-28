@@ -16,6 +16,7 @@ def data_dir(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     data = tmp_path / "yti-data"
     monkeypatch.setenv("YTI_DATA_DIR", str(data))
     monkeypatch.setenv("YTI_PROVIDER", "fixture")
+    monkeypatch.setattr("yti_mcp.oauth.OAuth.load", lambda self: None)
     return data
 
 
@@ -80,5 +81,5 @@ def test_bad_setting_is_reported_cleanly(
     assert "environment variable" in err
 
 
-def test_auth_not_implemented_yet() -> None:
-    assert main(["auth", "status"]) == 2
+def test_fixture_auth_status() -> None:
+    assert main(["auth", "status"]) == 0
