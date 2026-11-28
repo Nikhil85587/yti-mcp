@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from yti_mcp.channel_similarity import MAX_CHANNEL_CANDIDATES
 from yti_mcp.errors import InvalidInputError, QuotaBudgetError, QuotaExceededError, YTIError
 from yti_mcp.models import PlannedCall
 
@@ -61,10 +62,12 @@ TOOL_PLANS: dict[str, tuple[str, ...]] = {
     "find_similar_channels": (
         "channels.list",
         "playlistItems.list",
+        "videos.list",  # seed profile
         "search.list",
-        "channels.list",
         "search.list",
         "videos.list",
+        "channels.list",  # discovery
+        *(("playlistItems.list", "videos.list") * MAX_CHANNEL_CANDIDATES),
     ),
     "recommend_videos": (
         *("videos.list",) * 4,

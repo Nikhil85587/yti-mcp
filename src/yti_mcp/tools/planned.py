@@ -1,4 +1,4 @@
-"""Tools whose interface is frozen but whose feature is owned by another issue.
+"""Feature tool handlers with frozen MCP interfaces.
 
 Each stub validates its input exactly as the finished tool will (so the contract is
 testable now), then returns ``not_implemented`` naming the tracking issue. Feature
@@ -8,7 +8,14 @@ owners replace the body; the signature and validation stay.
 from __future__ import annotations
 
 from yti_mcp.app import AppContext
-from yti_mcp.errors import InvalidInputError, NotImplementedYetError, VideoUnavailableError
+from yti_mcp.channel_similarity import discover_channels, public_profile, rank_channels
+from yti_mcp.errors import (
+    ChannelNotFoundError,
+    ChannelUnavailableError,
+    InvalidInputError,
+    NotImplementedYetError,
+    VideoUnavailableError,
+)
 from yti_mcp.models import Period, PlaylistConstraints, ToolResult
 from yti_mcp.parsing import extract_video_id, parse_channel_ref
 from yti_mcp.quota import plan_for_tool
@@ -75,9 +82,43 @@ def find_similar_videos(
 
 @tool_handler("find_similar_channels")
 def find_similar_channels(ctx: AppContext, channel: str, limit: int = 10) -> ToolResult:
-    parse_channel_ref(channel)
+    ref = parse_channel_ref(channel)
     check_limit(limit)
-    raise _todo("find_similar_channels (FR-2)", 9)
+    name = "find_similar_channels"
+    ctx.quota.preflight(plan_for_tool(name), tool=name)
+    if ref.kind == "handle":
+        source = ctx.provider.resolve_handle(ref.value)
+    else:
+        source = next(iter(ctx.provider.get_channels([ref.value])), None)
+    if source is None:
+        raise ChannelNotFoundError(f"No channel matches {ref.value}.")
+    seed = public_profile(ctx.provider, source)
+    if seed is None:
+        raise ChannelUnavailableError("No recent public uploads are available for this channel.")
+    ids = discover_channels(ctx.provider, seed)
+    channels = ctx.provider.get_channels(ids)
+    profiles = [
+        profile
+        for candidate in channels
+        if (profile := public_profile(ctx.provider, candidate)) is not None
+    ]
+    by_id = {profile.channel.id: profile.channel for profile in profiles}
+    rows = []
+    for match in rank_channels(seed, profiles)[:limit]:
+        candidate = by_id[match.id]
+        rows.append(
+            {
+                "id": candidate.id,
+                "title": candidate.title,
+                "url": candidate.url,
+                "score": match.score,
+                "top_features": match.explanation(),
+            }
+        )
+    return ToolResult(
+        data={"channels": rows, "untrusted_note": UNTRUSTED_NOTE},
+        summary=f"Found {len(rows)} similar channels.",
+    )
 
 
 @tool_handler("recommend_videos")
