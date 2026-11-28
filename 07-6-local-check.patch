@@ -1,0 +1,102 @@
+diff --git a/brain/areas/ai-sessions/6-local-check.md b/brain/areas/ai-sessions/6-local-check.md
+new file mode 100644
+index 0000000..f556210
+--- /dev/null
++++ b/brain/areas/ai-sessions/6-local-check.md
+@@ -0,0 +1,11 @@
++---
++type: ai-session
++created: 2026-11-28
++tags: [implementation, handoff]
++---
++
++# local check implementation handoff
++
++Prepared with AI assistance for issue #6. Provides a cross-platform stdio smoke command and an offline reporting workflow. Shared with Nikhil.
++
++Decision source: [[sdlc-requirements]]. The assigned teammate reviews the change and records their own review in the PR.
+diff --git a/brain/index.md b/brain/index.md
+index 98a0588..f520e83 100644
+--- a/brain/index.md
++++ b/brain/index.md
+@@ -51,3 +51,4 @@ See [[2026-11-20-vault-setup]] for a worked query. During Stage 2, use `brain-re
+ - [[11-engagement-analysis]]
+ - [[12-playlist-proposal]]
+ - [[17-video-to-playlist]]
++- [[6-local-check]]
+diff --git a/brain/log.md b/brain/log.md
+index c7f1802..24a0f41 100644
+--- a/brain/log.md
++++ b/brain/log.md
+@@ -34,3 +34,4 @@ One line per skill run or significant change: `YYYY-MM-DD | skill | who | what`.
+ - 2026-11-28 | Implementation draft for #11 | [[11-engagement-analysis]]
+ - 2026-11-28 | Implementation draft for #12 | [[12-playlist-proposal]]
+ - 2026-11-28 | Implementation draft for #17 | [[17-video-to-playlist]]
++- 2026-11-28 | Implementation draft for #6 | [[6-local-check]]
+diff --git a/scripts/check_stdio.py b/scripts/check_stdio.py
+new file mode 100644
+index 0000000..3f7bad5
+--- /dev/null
++++ b/scripts/check_stdio.py
+@@ -0,0 +1,28 @@
++"""SK-2: launch a fixture-mode stdio server and read a known synthetic video."""
++
++import asyncio
++import json
++import sys
++from pathlib import Path
++
++from mcp import Client
++from mcp.client.stdio import StdioServerParameters
++
++
++async def check() -> None:
++    fixtures = Path(__file__).resolve().parents[1] / "tests" / "fixtures"
++    server = StdioServerParameters(
++        command=sys.executable,
++        args=["-m", "yti_mcp", "serve"],
++        env={"YTI_PROVIDER": "fixture", "YTI_FIXTURES_DIR": str(fixtures)},
++    )
++    async with asyncio.timeout(30), Client(server) as client:
++        print("PASS: stdio server initialized")
++        result = await client.call_tool("get_video_details", {"video": "fixtureVid1"})
++        if result.is_error or not json.loads(result.content[0].text)["ok"]:
++            raise RuntimeError("Fixture video lookup failed")
++        print("PASS: get_video_details returned the fixture video")
++
++
++if __name__ == "__main__":
++    asyncio.run(check())
+diff --git a/skills/local-check/SKILL.md b/skills/local-check/SKILL.md
+index 13b3c14..c931ca1 100644
+--- a/skills/local-check/SKILL.md
++++ b/skills/local-check/SKILL.md
+@@ -1,19 +1,16 @@
+ ---
+ name: local-check
+-description: Confirm the YTI-MCP project works on this machine by building it, running the test suite against fixtures, starting the MCP server and calling one read-only tool, then reporting pass or fail per step (SK-2). Use after cloning, after pulling changes, or before a demo.
++description: Check a fresh YTI-MCP checkout on Windows, macOS or Linux. Install it, run its offline suite, launch the stdio server and verify a read-only MCP call.
+ ---
+ 
+-# local-check
++# Local check
+ 
+-Status: draft (Stage 2 deliverable). The commands below are planned and work once the server exists. Distilled from [[sdlc-requirements]].
++From the repository root in an activated Python 3.11+ virtual environment, run each step in order. See [[sdlc-requirements]]. Use the same Python interpreter for all three commands.
+ 
+-Never call the live YouTube API unless the user explicitly passes a live flag (SK-2.1).
+-Works on Windows, macOS and Linux (SK-2.2).
+-
+-| Step | Command | Pass when |
++| Step | Command | Evidence |
+ |---|---|---|
+-| 1. Build | `python -m pip install -e ".[dev]"` | exit code 0 |
+-| 2. Tests | `python -m pytest` | exit code 0 |
+-| 3. Start server | `python -m yti_mcp serve` (with `YTI_PROVIDER=fixture`) | process starts and waits on stdio |
+-| 4. Read-only fetch | call MCP tool `get_video_details` with `fixtureVid1` | `ok: true` |
+-| 5. Report | table with PASS or FAIL per step | the failing command's output is shown |
++| Install | `python -m pip install -e ".[dev]"` | Successful installation |
++| Offline suite | `python -m pytest` | Exit code and pass count |
++| Start and fetch | `python scripts/check_stdio.py` | Successful MCP initialization followed by a successful read of fixtureVid1 |
++
++The probe starts a fixture-mode child process with synthetic data, even when the parent shell uses live mode. It closes the child at the end. Report PASS, FAIL or SKIPPED for each step, the first failing command and its diagnostic. Keep API keys and environment dumps out of the report.

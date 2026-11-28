@@ -1,0 +1,54 @@
+---
+type: index
+created: 2026-11-19
+tags: [index]
+---
+
+# YTI-MCP second brain
+
+Entry point for the team vault. The schema and rules are in [[README]], and every skill run is recorded in [[log]].
+
+## Projects (active)
+- [[stage-1-requirements]]: SRS, brain setup, AGENTS.md, repo and CI skeleton
+- [[stage-1-review]]: Stage 1 retrospective — what worked, what did not, and what to change (SB-2)
+
+## Areas (ongoing)
+- [[youtube-api-quota]]: quota budget and how we share it (CON-2, FR-7)
+- AI sessions: [[2026-11-19-repo-setup]], [[2026-11-26-core-server]]
+
+## Resources (reference)
+- [[project-statement]]: distilled YouTube MCP project statement (FR-1 to FR-5, TQ-1 to TQ-6)
+- [[sdlc-requirements]]: distilled SDLC rules (SB, SE, CI, stage deliverables)
+
+## Inbox
+New notes from `brain-ingest` land in `inbox/` until `brain-refine` files them.
+
+## Stage 1 research questions
+
+- [[similar-video-ranking|How are similar videos ranked?]]
+- [[similar-video-engagement-tiebreaker|When should engagement change the order of two similar videos?]]
+- [[similar-channel-profiles|How do we compare channels?]]
+- [[similar-channel-candidate-eligibility|Which channels qualify for similar-channel results?]]
+- [[recommendation-diversity|How does personalization avoid repeating a user's library?]]
+- [[recommendation-channel-cap-and-cold-start|How are per-channel caps and cold-start fallbacks enforced in recommendations?]]
+- [[engagement-trend-timestamps|Which dates do engagement trends actually measure?]]
+- [[engagement-period-comparison-and-buckets|How do engagement trends assign timestamps, bucket durations and compare periods using only list calls?]]
+- [[playlist-selection-constraints|Which constraints must a proposed playlist meet?]]
+- [[playlist-write-confirmation|What authorizes a playlist write?]]
+- [[playlist-partial-retries|How should a partially created playlist be retried?]]
+- [[incremental-oauth-scopes|When does YTI-MCP need permission to manage a playlist?]]
+- [[quota-preflight-rejection|What should happen when a workflow exceeds its budget?]]
+- [[metadata-only-video-summaries|What evidence can a video summary use?]]
+
+See [[2026-11-20-vault-setup]] for a worked query. During Stage 2, use `brain-refine` to file these notes, merge overlaps, and maintain their links to requirements, issues and pull requests.
+
+## Implementation sessions
+
+- [[2026-11-28-a1-similarity|Video and channel similarity implementation]]
+- [[13-oauth]]
+- [[7-public-cache]]
+- [[10-recommendations]]
+- [[11-engagement-analysis]]
+- [[12-playlist-proposal]]
+- [[17-video-to-playlist]]
+- [[6-local-check]]
