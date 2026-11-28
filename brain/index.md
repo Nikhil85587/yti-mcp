@@ -49,3 +49,4 @@ See [[2026-11-20-vault-setup]] for a worked query. During Stage 2, use `brain-re
 - [[12-playlist-proposal]]
 - [[17-video-to-playlist]]
 - [[6-local-check]]
+- [[10-recommendations]]

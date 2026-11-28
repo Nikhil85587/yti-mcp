@@ -143,7 +143,6 @@ async def test_over_budget_is_rejected_through_mcp(make_context: MakeContext) ->
 @pytest.mark.parametrize(
     ("tool", "args", "issue"),
     [
-        ("recommend_videos", {}, "#10"),
         ("analyse_engagement", {}, "#11"),
     ],
 )
@@ -382,3 +381,10 @@ async def test_uncertain_playlist_item_write_is_not_retried(
     assert first["error"]["code"] == "upstream_error"
     assert retry["error"]["code"] == "upstream_error"
     assert provider_calls(ctx) == calls_after_failure
+
+
+async def test_recommendations_return_ranked_rows(ctx: AppContext) -> None:
+    result = await call(ctx, "recommend_videos", {"limit": 3})
+    assert result["ok"] and len(result["data"]["videos"]) <= 3
+    for row in result["data"]["videos"]:
+        assert row["reason"] and row["url"]

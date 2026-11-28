@@ -32,3 +32,4 @@ One line per skill run or significant change: `YYYY-MM-DD | skill | who | what`.
 - 2026-11-28 | Implementation draft for #12 | [[12-playlist-proposal]]
 - 2026-11-28 | Implementation draft for #17 | [[17-video-to-playlist]]
 - 2026-11-28 | Implementation draft for #6 | [[6-local-check]]
+- 2026-11-28 | Implementation draft for #10 | [[10-recommendations]]
