@@ -143,7 +143,6 @@ async def test_over_budget_is_rejected_through_mcp(make_context: MakeContext) ->
 @pytest.mark.parametrize(
     ("tool", "args", "issue"),
     [
-        ("find_similar_channels", {"channel": "@fixturechannelone"}, "#9"),
         ("recommend_videos", {}, "#10"),
         ("analyse_engagement", {}, "#11"),
         ("build_playlist_proposal", {"constraints": {"topic": "dynamic programming"}}, "#12"),
@@ -285,3 +284,20 @@ async def test_similar_videos_through_mcp(ctx: AppContext) -> None:
     assert not {"fixtureVid1", "fixturePriv", "fixtureShrt"} & {v["id"] for v in hits}
     assert all(len(v["top_features"]) == 3 for v in hits)
     assert provider_calls(ctx) == ["videos.list", "search.list", "videos.list"]
+
+
+@pytest.mark.parametrize(
+    "channel",
+    [
+        "@fixturechannelone",
+        "UCfixtureChannelOne00001",
+        "https://www.youtube.com/@fixturechannelone",
+    ],
+)
+async def test_similar_channels_through_mcp(ctx: AppContext, channel: str) -> None:
+    result = await call(ctx, "find_similar_channels", {"channel": channel})
+    assert result["ok"]
+    channels = result["data"]["channels"]
+    assert [c["id"] for c in channels] == ["UCfixtureChannelTwo00002"]
+    assert len(channels[0]["top_features"]) == 3
+    assert provider_calls(ctx).count("search.list") == 2

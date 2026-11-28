@@ -41,3 +41,7 @@ New notes from `brain-ingest` land in `inbox/` until `brain-refine` files them.
 - [[metadata-only-video-summaries|What evidence can a video summary use?]]
 
 See [[2026-11-20-vault-setup]] for a worked query. During Stage 2, use `brain-refine` to file these notes, merge overlaps, and maintain their links to requirements, issues and pull requests.
+
+## Implementation sessions
+
+- [[2026-11-28-a1-similarity|Video and channel similarity implementation]]

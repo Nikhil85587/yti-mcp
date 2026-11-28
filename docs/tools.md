@@ -6,7 +6,7 @@ Each tool returns the envelope described in [interfaces.md](interfaces.md#2-tool
 |---|---|---|---|---|---|
 | `get_video_details(video)` | FR-8 | No | Public | `videos.list` (1), `videoCategories.list` (1, once per process) | **available** |
 | `find_similar_videos(video, limit=10, include_shorts=false)` | FR-1 | No | Public | `videos.list` (1), `search.list` (100) | **available** |
-| `find_similar_channels(channel, limit=10)` | FR-2 | No | Public | `channels.list` (1), `search.list` (100), `playlistItems.list` (1) | planned (#9) |
+| `find_similar_channels(channel, limit=10)` | FR-2 | No | Public | `videos.list` (1), `channels.list` (1), `search.list` (100), `playlistItems.list` (1) | **available** |
 | `recommend_videos(limit=10)` | FR-3 | No | Sign-in (read-only) | list calls (1 each), `search.list` (100) | planned (#10) |
 | `analyse_engagement(period_a?, period_b?)` | FR-4 | No | Sign-in (read-only) | list calls only, never `search.list` | planned (#11) |
 | `build_playlist_proposal(constraints)` | FR-5 | No | Public | `search.list` (100), `videos.list` (1) | planned (#12) |
@@ -62,3 +62,16 @@ Each data.videos entry has id, url, title, channel_id, channel_title, duration_s
 score and top_features (three feature names and their weighted contributions).
 Defaults and the YTI_VIDEO_WEIGHTS environment setting are documented in
 [ADR-0003](adr/0003-similarity-ranking.md). A warning identifies a tagless seed.
+
+## find_similar_channels (FR-2)
+
+Accepts a channel ID, handle or supported channel URL and a limit of 1-50 (default 10).
+Returns data.channels with id, title, url, score and top_features. The seed and creators
+without public uploads in the sample are excluded. Empty candidate pools return success
+with an empty list. Unknown seeds return channel_not_found. A seed with no available
+public uploads returns channel_unavailable.
+
+The maximum planned cost is 305 units: two searches (200), five seed/discovery list
+requests (5) and up to two list requests per candidate for 50 channels (100).
+The ledger charges actual calls. Both similarity tools propagate provider and quota errors
+through the common error envelope. Titles and channel text remain untrusted data.
