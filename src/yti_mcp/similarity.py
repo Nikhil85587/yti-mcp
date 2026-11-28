@@ -101,7 +101,7 @@ def rank_videos(seed: Video, videos: list[Video], weights: tuple[float, ...]) ->
         if rate is not None:
             rates[v.id] = rate
     matches.sort(key=lambda m: (-m.score, m.id))
-    ranked = []
+    ranked: list[Match] = []
     start = 0
     while start < len(matches):
         end = start + 1
