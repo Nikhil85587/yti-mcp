@@ -37,7 +37,13 @@ from yti_mcp.errors import (
     YTIError,
 )
 from yti_mcp.models import Channel, PlaylistItem, PlaylistSummary, Privacy, Subscription, Video
-from yti_mcp.providers.base import MAX_IDS_PER_REQUEST, CallHook, VideoDuration, batches
+from yti_mcp.providers.base import (
+    MAX_IDS_PER_REQUEST,
+    CallHook,
+    VideoDuration,
+    available_video,
+    batches,
+)
 
 log = logging.getLogger(__name__)
 
@@ -196,7 +202,8 @@ class LiveProvider:
                 "videos.list", "GET", "/videos", params={"part": VIDEO_PARTS, "id": ",".join(batch)}
             )
             for item in data.get("items", []):
-                found[item["id"]] = Video.from_api(item)
+                if available_video(item):
+                    found[item["id"]] = Video.from_api(item)
         return [found[i] for i in order if i in found]
 
     def get_channels(self, channel_ids: Sequence[str]) -> list[Channel]:

@@ -5,7 +5,7 @@ Each tool returns the envelope described in [interfaces.md](interfaces.md#2-tool
 | Tool | Feature | Writes | Access | Main API calls (unit cost) | Status |
 |---|---|---|---|---|---|
 | `get_video_details(video)` | FR-8 | No | Public | `videos.list` (1), `videoCategories.list` (1, once per process) | **available** |
-| `find_similar_videos(video, limit=10, include_shorts=false)` | FR-1 | No | Public | `videos.list` (1), `search.list` (100) | planned (#8) |
+| `find_similar_videos(video, limit=10, include_shorts=false)` | FR-1 | No | Public | `videos.list` (1), `search.list` (100) | **available** |
 | `find_similar_channels(channel, limit=10)` | FR-2 | No | Public | `channels.list` (1), `search.list` (100), `playlistItems.list` (1) | planned (#9) |
 | `recommend_videos(limit=10)` | FR-3 | No | Sign-in (read-only) | list calls (1 each), `search.list` (100) | planned (#10) |
 | `analyse_engagement(period_a?, period_b?)` | FR-4 | No | Sign-in (read-only) | list calls only, never `search.list` | planned (#11) |
@@ -49,3 +49,16 @@ Resources (`youtube://video/{id}`, `youtube://channel/{id}`, `youtube://me/*`, `
 **Errors:** `invalid_input` for an unknown tool, or for `create_playlist` without `video_count`.
 
 **Quota:** none.
+
+
+## find_similar_videos (FR-1)
+
+Accepts a video URL or ID, limit 1-50 (default 10), and include_shorts (default false).
+The public provider fetches the seed, searches its category when known, and hydrates up to
+50 candidates. The read-only preflight is 102 units. Invalid input costs zero.
+An unavailable seed returns video_unavailable. No eligible matches returns an empty list.
+
+Each data.videos entry has id, url, title, channel_id, channel_title, duration_seconds,
+score and top_features (three feature names and their weighted contributions).
+Defaults and the YTI_VIDEO_WEIGHTS environment setting are documented in
+[ADR-0003](adr/0003-similarity-ranking.md). A warning identifies a tagless seed.

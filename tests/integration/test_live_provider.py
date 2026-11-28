@@ -78,6 +78,19 @@ def test_videos_request_shape_and_key_header() -> None:
     assert h.charged == ["videos.list"]
 
 
+def test_unavailable_video_metadata_is_excluded_before_ranking() -> None:
+    statuses = [
+        {"privacyStatus": "private"},
+        {"uploadStatus": "failed"},
+        {"uploadStatus": "rejected"},
+        {"uploadStatus": "deleted"},
+        {"privacyStatus": "public", "uploadStatus": "processed"},
+    ]
+    items = [{**video_item(str(i)), "status": status} for i, status in enumerate(statuses)]
+    h = Harness(lambda _: httpx.Response(200, json={"items": items}))
+    assert [v.id for v in h.provider.get_videos([item["id"] for item in items])] == ["4"]
+
+
 def test_ids_batched_by_fifty() -> None:
     h = Harness(lambda r: httpx.Response(200, json={"items": []}))
     h.provider.get_videos([f"v{i:010d}" for i in range(101)])

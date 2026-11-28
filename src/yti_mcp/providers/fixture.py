@@ -28,7 +28,13 @@ from typing import Any
 
 from yti_mcp.errors import AuthRequiredError, YTIError
 from yti_mcp.models import Channel, PlaylistItem, PlaylistSummary, Privacy, Subscription, Video
-from yti_mcp.providers.base import MAX_IDS_PER_REQUEST, CallHook, VideoDuration, batches
+from yti_mcp.providers.base import (
+    MAX_IDS_PER_REQUEST,
+    CallHook,
+    VideoDuration,
+    available_video,
+    batches,
+)
 
 
 class FixtureProvider:
@@ -87,7 +93,7 @@ class FixtureProvider:
             self._call("videos.list")
             for vid in batch:
                 item = self._read("videos", f"{vid}.json")
-                if item is not None and item.get("status", {}).get("privacyStatus") != "private":
+                if item is not None and available_video(item):
                     out.append(Video.from_api(item))
         return out
 
