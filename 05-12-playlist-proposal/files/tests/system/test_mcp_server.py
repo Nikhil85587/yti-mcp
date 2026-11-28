@@ -12,8 +12,8 @@ from typing import Any
 
 import pytest
 from mcp import Client
-
 from tests.conftest import MakeContext, provider_calls
+
 from yti_mcp.app import AppContext
 from yti_mcp.errors import QuotaExceededError, UpstreamError
 from yti_mcp.providers import FixtureProvider
