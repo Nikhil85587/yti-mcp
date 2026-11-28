@@ -16,7 +16,7 @@ SE Lab project, IIIT Bangalore. Requirements: [docs/srs/SRS.docx](docs/srs/SRS.d
 |---|---|---|---|
 | FR-1 | Similar videos | `find_similar_videos` | available |
 | FR-2 | Similar channels | `find_similar_channels` | available |
-| FR-3 | Recommendations | `recommend_videos` | planned |
+| FR-3 | Recommendations | `recommend_videos` | available |
 | FR-4 | Engagement analysis | `analyse_engagement` | planned |
 | FR-5 | Playlist creation (with confirmation) | `build_playlist_proposal`, `create_playlist` | available |
 | FR-6 | Sign-in and account status | `auth_status` | available |

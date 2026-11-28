@@ -124,7 +124,9 @@ def find_similar_channels(ctx: AppContext, channel: str, limit: int = 10) -> Too
 @tool_handler("recommend_videos")
 def recommend_videos(ctx: AppContext, limit: int = 10) -> ToolResult:
     check_limit(limit)
-    raise _todo("recommend_videos (FR-3)", 10)
+    from yti_mcp.recommendations import recommend
+
+    return recommend(ctx, limit)
 
 
 @tool_handler("analyse_engagement")

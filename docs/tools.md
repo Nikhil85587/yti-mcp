@@ -7,7 +7,7 @@ Each tool returns the envelope described in [interfaces.md](interfaces.md#2-tool
 | `get_video_details(video)` | FR-8 | No | Public | `videos.list` (1), `videoCategories.list` (1, once per process) | **available** |
 | `find_similar_videos(video, limit=10, include_shorts=false)` | FR-1 | No | Public | `videos.list` (1), `search.list` (100) | **available** |
 | `find_similar_channels(channel, limit=10)` | FR-2 | No | Public | `videos.list` (1), `channels.list` (1), `search.list` (100), `playlistItems.list` (1) | **available** |
-| `recommend_videos(limit=10)` | FR-3 | No | Sign-in (read-only) | list calls (1 each), `search.list` (100) | planned (#10) |
+| `recommend_videos(limit=10)` | FR-3 | No | Sign-in (read-only) | list calls (1 each), `search.list` (100) | available |
 | `analyse_engagement(period_a?, period_b?)` | FR-4 | No | Sign-in (read-only) | list calls only, never `search.list` | planned (#11) |
 | `build_playlist_proposal(constraints)` | FR-5 | No | Public | `search.list` (100), `videos.list` (1), up to 50 `channels.list` (1 each) | available |
 | `create_playlist(proposal_id)` | FR-5 | **Yes** | Sign-in (manage) | `channels.list` (1), `playlists.insert` (50) + `playlistItems.insert` (50 each) | available |
@@ -91,3 +91,7 @@ that enforces per-call human approval with `YTI_CLIENT_APPROVES_WRITES=1`. Creat
 one channel lookup and 50 units per playlist or item insertion. A partial failure reports
 the acknowledged IDs and remaining items. Inspect YouTube before retrying an uncertain
 write outcome.
+
+## Recommendations (FR-3)
+
+Pass a limit between 1 and 50. Returns videos with URLs, scores and reasons, with a warning if channel diversity was relaxed. Profile sampling reads up to 200 likes, 200 subscriptions and 50 entries from each of five owned playlists, plus recent uploads of up to 25 subscriptions. Empty profiles receive a seed-video fallback. One search costs 100 units; each list page costs one. Check get_quota_status for the worst-case plan. Sign-in and quota errors include next steps.
