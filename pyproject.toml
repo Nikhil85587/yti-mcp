@@ -55,7 +55,8 @@ addopts = "-m 'not live'"
 markers = [
   "live: calls the real YouTube API; runs only in the scheduled live-tests workflow (TQ-5)",
 ]
-
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101"]
 [tool.mypy]
 python_version = "3.11"
 files = ["src"]
