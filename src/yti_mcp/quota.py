@@ -79,7 +79,7 @@ TOOL_PLANS: dict[str, tuple[str, ...]] = {
         *("videos.list",) * 9,
     ),
     "analyse_engagement": (
-        *("videos.list",) * 8,
+        *("videos.list",) * 9,
         *("subscriptions.list",) * 4,
         "playlists.list",
         *("playlistItems.list",) * 10,
