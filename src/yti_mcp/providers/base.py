@@ -20,7 +20,15 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from typing import Literal, Protocol
 
-from yti_mcp.models import Channel, PlaylistItem, PlaylistSummary, Privacy, Subscription, Video
+from yti_mcp.models import (
+    ApiItem,
+    Channel,
+    PlaylistItem,
+    PlaylistSummary,
+    Privacy,
+    Subscription,
+    Video,
+)
 
 CallHook = Callable[[str], None]
 """Called with the API method name (e.g. ``"search.list"``) before each request."""
@@ -97,6 +105,16 @@ class YouTubeProvider(Protocol):
     def insert_playlist_item(self, playlist_id: str, video_id: str, position: int) -> None:
         """*signed-in, manage scope* playlistItems.insert (50 units)."""
         ...
+
+
+def available_video(item: ApiItem) -> bool:
+    """Some list responses still include metadata for unavailable videos (FR-1.5)."""
+    status = item.get("status", {})
+    return status.get("privacyStatus") != "private" and status.get("uploadStatus") not in {
+        "deleted",
+        "failed",
+        "rejected",
+    }
 
 
 def unique_in_order(ids: Sequence[str]) -> list[str]:
