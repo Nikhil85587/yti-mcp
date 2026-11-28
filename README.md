@@ -8,7 +8,7 @@ An [MCP](https://modelcontextprotocol.io) server that lets any MCP-compatible AI
 
 SE Lab project, IIIT Bangalore. Requirements: [docs/srs/SRS.docx](docs/srs/SRS.docx) (v0.4).
 
-**Status:** The core server is in place: all tools are registered over MCP stdio, and the provider, quota ledger and error contract work. FR-1, FR-2 and FR-5 to FR-8 are available. FR-3 and FR-4 are in progress.
+**Status:** The core server is in place: all tools are registered over MCP stdio, and the provider, quota ledger and error contract work. FR-1 through FR-8 have tool implementations. See the tool reference for access requirements and configuration.
 
 ## Features
 
@@ -17,7 +17,7 @@ SE Lab project, IIIT Bangalore. Requirements: [docs/srs/SRS.docx](docs/srs/SRS.d
 | FR-1 | Similar videos | `find_similar_videos` | available |
 | FR-2 | Similar channels | `find_similar_channels` | available |
 | FR-3 | Recommendations | `recommend_videos` | available |
-| FR-4 | Engagement analysis | `analyse_engagement` | planned |
+| FR-4 | Engagement analysis | `analyse_engagement` | available |
 | FR-5 | Playlist creation (with confirmation) | `build_playlist_proposal`, `create_playlist` | available |
 | FR-6 | Sign-in and account status | `auth_status` | available |
 | FR-7 | Quota management | `get_quota_status` | available |

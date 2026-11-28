@@ -141,21 +141,6 @@ async def test_over_budget_is_rejected_through_mcp(make_context: MakeContext) ->
 
 
 @pytest.mark.parametrize(
-    ("tool", "args", "issue"),
-    [
-        ("analyse_engagement", {}, "#11"),
-    ],
-)
-async def test_planned_tools_report_not_implemented(
-    ctx: AppContext, tool: str, args: dict[str, Any], issue: str
-) -> None:
-    result = await call(ctx, tool, args)
-    assert result["error"]["code"] == "not_implemented"
-    assert result["error"]["details"]["issue"] == issue
-    assert provider_calls(ctx) == []
-
-
-@pytest.mark.parametrize(
     ("tool", "args"),
     [
         ("find_similar_videos", {"video": "nope"}),
@@ -388,3 +373,10 @@ async def test_recommendations_return_ranked_rows(ctx: AppContext) -> None:
     assert result["ok"] and len(result["data"]["videos"]) <= 3
     for row in result["data"]["videos"]:
         assert row["reason"] and row["url"]
+
+
+async def test_engagement_lists_and_periods(ctx: AppContext) -> None:
+    period = {"start": "2020-01-01", "end": "2020-01-31"}
+    result = await call(ctx, "analyse_engagement", {"period_a": period, "period_b": period})
+    assert result["ok"] and result["data"]["comparison"]["change"]["count"] == 0
+    assert "search.list" not in provider_calls(ctx)

@@ -8,7 +8,7 @@ Each tool returns the envelope described in [interfaces.md](interfaces.md#2-tool
 | `find_similar_videos(video, limit=10, include_shorts=false)` | FR-1 | No | Public | `videos.list` (1), `search.list` (100) | **available** |
 | `find_similar_channels(channel, limit=10)` | FR-2 | No | Public | `videos.list` (1), `channels.list` (1), `search.list` (100), `playlistItems.list` (1) | **available** |
 | `recommend_videos(limit=10)` | FR-3 | No | Sign-in (read-only) | list calls (1 each), `search.list` (100) | available |
-| `analyse_engagement(period_a?, period_b?)` | FR-4 | No | Sign-in (read-only) | list calls only, never `search.list` | planned (#11) |
+| `analyse_engagement(period_a?, period_b?)` | FR-4 | No | Sign-in (read-only) | list calls only, never `search.list` | available |
 | `build_playlist_proposal(constraints)` | FR-5 | No | Public | `search.list` (100), `videos.list` (1), up to 50 `channels.list` (1 each) | available |
 | `create_playlist(proposal_id)` | FR-5 | **Yes** | Sign-in (manage) | `channels.list` (1), `playlists.insert` (50) + `playlistItems.insert` (50 each) | available |
 | `auth_status()` | FR-6 | No | None | `channels.list mine=true` (1) | available |
@@ -95,3 +95,7 @@ write outcome.
 ## Recommendations (FR-3)
 
 Pass a limit between 1 and 50. Returns videos with URLs, scores and reasons, with a warning if channel diversity was relaxed. Profile sampling reads up to 200 likes, 200 subscriptions and 50 entries from each of five owned playlists, plus recent uploads of up to 25 subscriptions. Empty profiles receive a seed-video fallback. One search costs 100 units; each list page costs one. Check get_quota_status for the worst-case plan. Sign-in and quota errors include next steps.
+
+## Engagement analysis (FR-4)
+
+Supply both inclusive ISO date ranges, or omit both. Returns counts, shares, mean and median seconds, duration buckets, labelled monthly activity and optional B-minus-A comparisons. Video publication dates are a proxy for liked-video activity. The tool samples the same bounded personal library as recommendations. List pages cost one unit each. A malformed period fails before provider access.

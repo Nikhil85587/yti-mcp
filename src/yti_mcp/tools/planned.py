@@ -141,7 +141,9 @@ def analyse_engagement(
     for name, period in (("period_a", period_a), ("period_b", period_b)):
         if period is not None and period.start > period.end:
             raise InvalidInputError(f"{name} starts after it ends.", details={"parameter": name})
-    raise _todo("analyse_engagement (FR-4)", 11)
+    from yti_mcp.engagement import analyse
+
+    return analyse(ctx, period_a, period_b)
 
 
 @tool_handler("build_playlist_proposal")
