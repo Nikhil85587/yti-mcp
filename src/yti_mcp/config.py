@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 import re
 from dataclasses import dataclass, field
@@ -11,6 +12,7 @@ from yti_mcp.errors import InvalidInputError
 
 REPO_FIXTURES_DIR = Path(__file__).resolve().parents[2] / "tests" / "fixtures"
 DEFAULT_DATA_DIR = Path.home() / ".yti-mcp"
+DEFAULT_VIDEO_WEIGHTS = (0.50, 0.20, 0.15, 0.10, 0.05)
 PROJECT_DAILY_QUOTA = 10_000  # CON-2: default quota of the team's one Google Cloud project
 
 
@@ -24,6 +26,8 @@ class Settings:
     playlist_reserve: int = 1000  # FR-7.4
     region: str = "IN"  # SRS §6.4
     request_timeout: float = 10.0  # SRS §3.4
+
+    video_weights: tuple[float, ...] = DEFAULT_VIDEO_WEIGHTS
 
     @property
     def ledger_path(self) -> Path:
@@ -61,6 +65,7 @@ class Settings:
         api_key = (env.get("YTI_API_KEY") or "").strip() or None
         return cls(
             provider=provider,
+            video_weights=_weights(env),
             fixtures_dir=Path(env.get("YTI_FIXTURES_DIR", str(REPO_FIXTURES_DIR))).expanduser(),
             data_dir=Path(env.get("YTI_DATA_DIR", str(DEFAULT_DATA_DIR))).expanduser(),
             api_key=api_key,
@@ -88,3 +93,20 @@ def _int(env: dict[str, str], key: str, default: int) -> int:
     if value < 0:
         raise _config_error(f"{key} must not be negative.")
     return value
+
+
+def _weights(env: dict[str, str]) -> tuple[float, ...]:
+    raw = env.get("YTI_VIDEO_WEIGHTS")
+    if raw is None:
+        return DEFAULT_VIDEO_WEIGHTS
+    try:
+        weights = tuple(float(item) for item in raw.split(","))
+    except ValueError:
+        weights = ()
+    if (
+        len(weights) != 5
+        or any(not math.isfinite(w) or w < 0 for w in weights)
+        or not math.isclose(sum(weights), 1.0)
+    ):
+        raise _config_error("YTI_VIDEO_WEIGHTS needs five nonnegative weights summing to one.")
+    return weights

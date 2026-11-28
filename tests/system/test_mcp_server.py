@@ -143,7 +143,6 @@ async def test_over_budget_is_rejected_through_mcp(make_context: MakeContext) ->
 @pytest.mark.parametrize(
     ("tool", "args", "issue"),
     [
-        ("find_similar_videos", {"video": "fixtureVid1"}, "#8"),
         ("find_similar_channels", {"channel": "@fixturechannelone"}, "#9"),
         ("recommend_videos", {}, "#10"),
         ("analyse_engagement", {}, "#11"),
@@ -276,3 +275,13 @@ async def test_impossible_period_date_is_rejected_by_schema(ctx: AppContext) -> 
             },
         )
     assert result.is_error is True
+
+
+async def test_similar_videos_through_mcp(ctx: AppContext) -> None:
+    result = await call(ctx, "find_similar_videos", {"video": "https://youtu.be/fixtureVid1"})
+    assert result["ok"]
+    hits = result["data"]["videos"]
+    assert "fixtureVid2" in {v["id"] for v in hits}
+    assert not {"fixtureVid1", "fixturePriv", "fixtureShrt"} & {v["id"] for v in hits}
+    assert all(len(v["top_features"]) == 3 for v in hits)
+    assert provider_calls(ctx) == ["videos.list", "search.list", "videos.list"]

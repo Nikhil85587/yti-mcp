@@ -4,7 +4,7 @@ requirement → issue → PR → test → skill → brain note. Update this in e
 
 | Requirement | Issue | PR | Tests | Skill | Brain note |
 |---|---|---|---|---|---|
-| FR-1 Similar videos | #8 | | | video-to-playlist | [project-statement](../brain/resources/project-statement.md) |
+| FR-1 Similar videos | #8 | | test_video_similarity.py, test_mcp_server.py | video-to-playlist | [Engagement tiebreaker](../brain/inbox/similar-video-engagement-tiebreaker.md), [ADR-0003](adr/0003-similarity-ranking.md) |
 | FR-2 Similar channels | #9 | | | | project-statement |
 | FR-3 Recommendations | #10 | | | | [project-statement](../brain/resources/project-statement.md), [recommendation-diversity](../brain/inbox/recommendation-diversity.md), [recommendation-channel-cap-and-cold-start](../brain/inbox/recommendation-channel-cap-and-cold-start.md) |
 | FR-4 Engagement analysis | #11 | | | video-to-playlist (step 5) | [project-statement](../brain/resources/project-statement.md), [engagement-trend-timestamps](../brain/inbox/engagement-trend-timestamps.md), [engagement-period-comparison-and-buckets](../brain/inbox/engagement-period-comparison-and-buckets.md) |

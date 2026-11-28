@@ -8,10 +8,12 @@ owners replace the body; the signature and validation stay.
 from __future__ import annotations
 
 from yti_mcp.app import AppContext
-from yti_mcp.errors import InvalidInputError, NotImplementedYetError
+from yti_mcp.errors import InvalidInputError, NotImplementedYetError, VideoUnavailableError
 from yti_mcp.models import Period, PlaylistConstraints, ToolResult
 from yti_mcp.parsing import extract_video_id, parse_channel_ref
-from yti_mcp.tools.common import check_limit, tool_handler
+from yti_mcp.quota import plan_for_tool
+from yti_mcp.similarity import is_short, rank_videos, search_terms
+from yti_mcp.tools.common import UNTRUSTED_NOTE, check_limit, tool_handler
 
 
 def _todo(feature: str, issue: int) -> NotImplementedYetError:
@@ -25,9 +27,50 @@ def _todo(feature: str, issue: int) -> NotImplementedYetError:
 def find_similar_videos(
     ctx: AppContext, video: str, limit: int = 10, include_shorts: bool = False
 ) -> ToolResult:
-    extract_video_id(video)
+    seed_id = extract_video_id(video)
     check_limit(limit)
-    raise _todo("find_similar_videos (FR-1)", 8)
+    if not isinstance(include_shorts, bool):
+        raise InvalidInputError("include_shorts must be a boolean.")
+    name = "find_similar_videos"
+    ctx.quota.preflight(plan_for_tool(name), tool=name)
+    seeds = ctx.provider.get_videos([seed_id])
+    if not seeds:
+        raise VideoUnavailableError(f"Video {seed_id} is unavailable.")
+    seed = seeds[0]
+    query = search_terms(seed.title, " ".join(seed.tags), seed.description)
+    warnings = (
+        [] if seed.tags else ["Seed has no tags; text similarity uses its title and description."]
+    )
+    ids = ctx.provider.search_videos(query, category_id=seed.category_id) if query else []
+    allow_shorts = include_shorts or is_short(seed)
+    candidates = {
+        v.id: v
+        for v in ctx.provider.get_videos(ids)
+        if v.id != seed_id
+        and v.privacy_status != "private"
+        and (v.view_count is None or v.view_count >= 100)
+        and (allow_shorts or not is_short(v))
+    }
+    rows = []
+    for match in rank_videos(seed, list(candidates.values()), ctx.settings.video_weights)[:limit]:
+        v = candidates[match.id]
+        rows.append(
+            {
+                "id": v.id,
+                "url": v.url,
+                "title": v.title,
+                "channel_id": v.channel_id,
+                "channel_title": v.channel_title,
+                "duration_seconds": v.duration_seconds,
+                "score": match.score,
+                "top_features": match.explanation(),
+            }
+        )
+    return ToolResult(
+        data={"videos": rows, "untrusted_note": UNTRUSTED_NOTE},
+        summary=f"Found {len(rows)} similar videos.",
+        warnings=warnings,
+    )
 
 
 @tool_handler("find_similar_channels")
