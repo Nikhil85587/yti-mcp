@@ -8,6 +8,8 @@ import time
 from collections import Counter
 from typing import cast
 
+from yti_mcp.playlist_selection import choose
+
 from yti_mcp.app import AppContext
 from yti_mcp.errors import (
     ChannelRequiredError,
@@ -17,7 +19,6 @@ from yti_mcp.errors import (
     YTIError,
 )
 from yti_mcp.models import PlaylistConstraints, Privacy, ToolResult
-from yti_mcp.playlist_selection import choose
 from yti_mcp.tools.common import UNTRUSTED_NOTE
 
 
