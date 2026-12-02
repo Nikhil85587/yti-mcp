@@ -1,6 +1,6 @@
 # ADR-0005 — Store OAuth credentials in the OS keyring
 
-Status: proposed for review. SRS FR-6.1–5, CON-7, CON-8. Source: [[incremental-oauth-scopes]].
+Status: proposed for review. SRS FR-6.1–5, CON-7, CON-8. Source: [Incremental OAuth scopes](../../brain/resources/incremental-oauth-scopes.md).
 
 Use the installed desktop flow, a loopback callback and PKCE. Keep the refresh token, access token and granted scopes together in the OS keyring. Scope the credential entry to the local data directory. Public reads prefer the API key. A confirmed playlist write can request an upgrade to manage access; the operator finishes consent in the CLI.
 

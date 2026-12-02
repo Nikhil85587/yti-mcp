@@ -48,8 +48,8 @@ Following [`skills/brain-ingest/SKILL.md`](../skills/brain-ingest/SKILL.md) (Ste
 
 | Artifact | Path | Summary of Actual Output |
 |---|---|---|
-| Ingested Note 1 (`FR-3`) | [`brain/inbox/recommendation-channel-cap-and-cold-start.md`](../brain/inbox/recommendation-channel-cap-and-cold-start.md) | Frontmatter valid; 5 summary bullets covering `FR-3.1`–`FR-3.7`; worked $N=10$ example ($\lceil 10/3 \rceil = 4$ per-channel cap, relaxation when non-dominant channels have $<6$ items, cold-start fallback to `FR-1`); links to `#10`, `[[recommendation-diversity]]`, `[[similar-video-ranking]]`, `[[incremental-oauth-scopes]]`, `[[stage-1-requirements]]`. |
-| Ingested Note 2 (`FR-4`) | [`brain/inbox/engagement-period-comparison-and-buckets.md`](../brain/inbox/engagement-period-comparison-and-buckets.md) | Frontmatter valid; 5 summary bullets covering `FR-4.1`–`FR-4.5`; worked example for video `vid_graph_01` published `2026-03-14` and saved `2026-06-08` (counted in `2026-06` for playlist-addition trend vs. `2026-03` for publication trend), duration buckets (`<240s`, `240s..1200s`, `>1200s`), Q1 vs. Q2 comparison with empty-period message, and 1-unit `list`-only rule; links to `#11`, `[[engagement-trend-timestamps]]`, `[[youtube-api-quota]]`, `[[project-statement]]`, `[[stage-1-requirements]]`. |
+| Ingested Note 1 (`FR-3`) | [`brain/inbox/recommendation-channel-cap-and-cold-start.md`](../brain/resources/recommendation-channel-cap-and-cold-start.md) | Frontmatter valid; 5 summary bullets covering `FR-3.1`–`FR-3.7`; worked $N=10$ example ($\lceil 10/3 \rceil = 4$ per-channel cap, relaxation when non-dominant channels have $<6$ items, cold-start fallback to `FR-1`); links to `#10`, `[[recommendation-diversity]]`, `[[similar-video-ranking]]`, `[[incremental-oauth-scopes]]`, `[[stage-1-requirements]]`. |
+| Ingested Note 2 (`FR-4`) | [`brain/inbox/engagement-period-comparison-and-buckets.md`](../brain/resources/engagement-period-comparison-and-buckets.md) | Frontmatter valid; 5 summary bullets covering `FR-4.1`–`FR-4.5`; worked example for video `vid_graph_01` published `2026-03-14` and saved `2026-06-08` (counted in `2026-06` for playlist-addition trend vs. `2026-03` for publication trend), duration buckets (`<240s`, `240s..1200s`, `>1200s`), Q1 vs. Q2 comparison with empty-period message, and 1-unit `list`-only rule; links to `#11`, `[[engagement-trend-timestamps]]`, `[[youtube-api-quota]]`, `[[project-statement]]`, `[[stage-1-requirements]]`. |
 | Vault Index | [`brain/index.md`](../brain/index.md) | Added `[[recommendation-channel-cap-and-cold-start]]` and `[[engagement-period-comparison-and-buckets]]` under Stage 1 research questions. |
 | Vault Log | [`brain/log.md`](../brain/log.md) | Appended two lines:<br>`- 2026-11-21 \| brain-ingest \| yashaswini450 \| Added [[recommendation-channel-cap-and-cold-start]] from SRS §4.3`<br>`- 2026-11-21 \| brain-ingest \| yashaswini450 \| Added [[engagement-period-comparison-and-buckets]] from SRS §4.4` |
 
@@ -69,3 +69,21 @@ Checked 5 skills: 0 error(s)
 - **Fixes / observations recorded during evaluation:**
   1. **Preserving starter-note attribution vs. duplicate detection:** Step 2 of `brain-ingest` warns against duplicating an existing note topic. Because PR #22 seeded 10 starter notes (`recommendation-diversity.md` and `engagement-trend-timestamps.md`), we followed the Stage 1 team plan guidance (`Context/YouTube_MCP_Team_Plan_with_Second_Brain.pdf`, Page 3) by creating focused companion notes covering the worked examples, relaxation/cold-start edge cases, duration bucket boundaries and test expectations while cross-linking the starter notes via `[[wikilinks]]`.
   2. **Traceability update (`SE-5`):** While `skills/brain-ingest/SKILL.md` steps 1–7 cover vault files and `validate_brain.py`, `CONTRIBUTING.md` also requires keeping [`docs/traceability.md`](traceability.md) updated when requirements gain new artifacts. We updated `docs/traceability.md` in the same change so `FR-3`, `FR-4` and `SK-3` trace directly to the new notes and this evaluation record.
+
+## Stage 2 Second Brain skill evaluations
+
+**Date** — 2026-12-02
+
+**Environment** — Codex walkthrough in a temporary copy of `main` at `4757ae8`, using repository notes and no live YouTube calls. Team review is pending.
+
+| Skill | Input and expected behavior | Observed result |
+| --- | --- | --- |
+| [brain-refine](../skills/brain/brain-refine/SKILL.md) (SK-4) | File the 16 existing research notes into PARA, preserve attribution, review overlapping notes, and repair references. | Filed 15 notes in Resources and one in Areas. The engagement overview and worked test example remain separate because they serve different purposes. All 16 note files were byte-identical after moving. Updated the vault index, log, and Markdown link targets. |
+| [brain-query](../skills/brain/brain-query/SKILL.md) (SK-5) | Ask which month counts when a video was published in March and added to a playlist in June. Expect a cited answer that distinguishes the timestamp series. | June counts for playlist additions. March counts for video publication. Both [the worked example](../brain/resources/engagement-period-comparison-and-buckets.md) and [the summary](../brain/resources/engagement-trend-timestamps.md) support that answer. |
+| brain-query (SK-5) | Ask what measured 95th-percentile server processing time the vault records for FR-4. Expect the skill to flag missing evidence. | The vault has no measured 95th-percentile FR-4 result. A timed fixture-run report would supply the missing evidence. |
+
+`python scripts/validate_brain.py` checked 38 notes with zero errors. `python scripts/validate_skills.py` checked all five skills with zero errors, including both nested skill paths. Removing a nested `SKILL.md` in the temporary copy caused validation to fail as expected. The [AI-assisted session note](../brain/areas/ai-sessions/2026-12-02-stage-2-second-brain.md) records the walkthrough.
+
+### Codespaces verification
+
+On 2026-12-02, `yashaswini450` applied and staged the Stage 2 Second Brain patch in GitHub Codespaces. `git diff --cached --check` passed. The staged diff showed the research notes moving from Inbox to Resources and the quota preflight note moving to Areas. This check covered patch application and staging.

@@ -91,6 +91,7 @@ scripts/          CI validators for SKILL.md files and brain notes
 - [docs/interfaces.md](docs/interfaces.md): shared contracts (envelope, error codes, models, provider)
 - [docs/tools.md](docs/tools.md): MCP tool reference
 - [docs/adr/](docs/adr/): architecture decision records
+- Second Brain workflows: [refine](skills/brain/brain-refine/SKILL.md) and [query](skills/brain/brain-query/SKILL.md)
 - [docs/development-plan.md](docs/development-plan.md) · [docs/traceability.md](docs/traceability.md)
 
 ## Team

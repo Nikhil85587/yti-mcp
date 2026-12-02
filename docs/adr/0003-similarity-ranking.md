@@ -4,7 +4,7 @@
 - **Date:** 2026-11-28
 - **Owner:** HanishPenumarti, Team A1
 - **Requirements:** FR-1.3 to FR-1.10, FR-2.2 to FR-2.5, CON-2, CON-3. Issue #4.
-- **Brain evidence:** [Video ranking](../../brain/inbox/similar-video-ranking.md), [engagement examples](../../brain/inbox/similar-video-engagement-tiebreaker.md), [channel eligibility](../../brain/inbox/similar-channel-candidate-eligibility.md).
+- **Brain evidence:** [Video ranking](../../brain/resources/similar-video-ranking.md), [engagement examples](../../brain/resources/similar-video-engagement-tiebreaker.md), [channel eligibility](../../brain/resources/similar-channel-candidate-eligibility.md).
 
 ## Context
 
