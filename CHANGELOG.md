@@ -4,8 +4,13 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
 ### Added
-- MCP server over stdio (MCP SDK 2.x) registering all nine SRS tools with descriptions and read-only/write hints. Feature tools that have not landed validate their input and return `not_implemented` with the issue number.
+- [Stage 2 design](docs/design.md) with architecture, playlist sequence and logical data diagrams, plus ADRs for ranking, confirmation, OAuth storage and cache retention.
+- Stage 2 [skill evaluations](docs/skill-evaluations.md) and [vault retrospective](brain/projects/stage-2-review.md).
+- Fixture-only MCP stdio smoke checks on Windows, Linux and macOS in GitHub Actions.
+- MCP server over stdio (MCP SDK 2.x) registering all nine SRS tools with descriptions and read-only/write hints.
 - Shared interface contract (`docs/interfaces.md`): response envelope, error codes, data models (`Video`, `Channel`, `PlaylistItem`, `Subscription`, `PlaylistConstraints`, …), provider interface.
 - `YouTubeProvider` interface (SE-6), with two providers:
   - `LiveProvider`: httpx, 10 s timeout, API key sent in a header, batching, bounded paging, error mapping. Rate limits are retried with backoff; writes are never retried after a timeout or 5xx.
@@ -26,6 +31,7 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
 - Unit, integration (mocked HTTP) and MCP system tests.
 
 ### Changed
+- Filed 16 vault notes into PARA, updated their links, and grouped `brain-refine` and `brain-query` under `skills/brain/`.
 - Added `tzdata` as a dependency so the Pacific-Time quota day works on Windows.
 
 ### Fixed
