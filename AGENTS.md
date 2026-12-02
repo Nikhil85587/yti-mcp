@@ -39,7 +39,7 @@ Run all of these before opening a PR. CI runs the same checks.
 ## Conventions
 - Code: `src/yti_mcp/`, formatted with ruff (line length 100), typed, with docstrings naming the requirement they implement.
 - Tests: `tests/unit`, `tests/integration`, `tests/system`. Name them after the behaviour and cite the TQ/FR ID in the module docstring. Each significant bug fix gets a regression test (TQ-8).
-- Skills: `skills/<kebab-name>/SKILL.md` with `name` and `description` frontmatter. Cite at least one brain note (SB-3).
+- Skills: `skills/<kebab-name>/SKILL.md` or `skills/brain/<kebab-name>/SKILL.md` with `name` and `description` frontmatter. Cite at least one brain note (SB-3).
 - ADRs: `docs/adr/NNNN-title.md` from the template. Cite at least one brain note (SB-3).
 - Brain: follow `brain/README.md`. Append to `brain/log.md` on every skill run. Record significant AI sessions as `ai-session` notes.
 

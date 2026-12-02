@@ -1,6 +1,6 @@
 # ADR-0004 — Bind approval to a stored playlist proposal
 
-Status: proposed for teammate review. SRS §4.5, FR-5.6–9. Sources: [[playlist-write-confirmation]] and [[playlist-partial-retries]].
+Status: proposed for teammate review. SRS §4.5, FR-5.6–9. Sources: [Write confirmation](../../brain/resources/playlist-write-confirmation.md) and [partial retries](../../brain/resources/playlist-partial-retries.md).
 
 Store an immutable selection with a random ID and a 15-minute deadline. Display the full selection before creation. Use form elicitation when the client supports it. For clients without forms, enable client-reported approval only on a locally configured client that requires human approval for every create call. Never infer consent from metadata.
 

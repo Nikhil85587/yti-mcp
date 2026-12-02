@@ -14,14 +14,18 @@ Entry point for the team vault. The schema and rules are in [[README]], and ever
 
 ## Areas (ongoing)
 - [[youtube-api-quota]]: quota budget and how we share it (CON-2, FR-7)
+- [[quota-preflight-rejection]]: when to reject a workflow before calling YouTube (FR-7, TQ-6)
 - AI sessions: [[2026-11-19-repo-setup]], [[2026-11-26-core-server]]
 
 ## Resources (reference)
 - [[project-statement]]: distilled YouTube MCP project statement (FR-1 to FR-5, TQ-1 to TQ-6)
 - [[sdlc-requirements]]: distilled SDLC rules (SB, SE, CI, stage deliverables)
+- [[public-metadata-cache-retention]]: public cache design and retention (NFR-8)
+- [[playlist-generation-and-creation]]: proposal lifecycle (FR-5)
+- [[video-to-playlist-agent-skill]]: workflow and verification cases (SK-1)
 
 ## Inbox
-New notes from `brain-ingest` land in `inbox/` until `brain-refine` files them.
+New notes from `brain-ingest` land in `inbox/` until `brain-refine` files them. The Stage 2 filing pass moved the existing research into Resources and the quota preflight note into Areas.
 
 ## Stage 1 research questions
 
@@ -37,10 +41,9 @@ New notes from `brain-ingest` land in `inbox/` until `brain-refine` files them.
 - [[playlist-write-confirmation|What authorizes a playlist write?]]
 - [[playlist-partial-retries|How should a partially created playlist be retried?]]
 - [[incremental-oauth-scopes|When does YTI-MCP need permission to manage a playlist?]]
-- [[quota-preflight-rejection|What should happen when a workflow exceeds its budget?]]
 - [[metadata-only-video-summaries|What evidence can a video summary use?]]
 
-See [[2026-11-20-vault-setup]] for a worked query. During Stage 2, use `brain-refine` to file these notes, merge overlaps, and maintain their links to requirements, issues and pull requests.
+See [[2026-11-20-vault-setup]] for the Stage 1 example and [[2026-12-02-stage-2-second-brain]] for the Stage 2 filing and query walkthrough.
 
 ## Implementation sessions
 

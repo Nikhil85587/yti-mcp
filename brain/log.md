@@ -35,3 +35,8 @@ One line per skill run or significant change: `YYYY-MM-DD | skill | who | what`.
 - 2026-11-28 | Implementation draft for #10 | [[10-recommendations]]
 - 2026-11-28 | Implementation draft for #11 | [[11-engagement-analysis]]
 - 2026-11-28 | Implementation draft for #5 | [[5-second-brain-skills]]
+
+- 2026-12-02 | brain-refine | Codex (draft walkthrough) | Filed 16 notes in the Stage 2 patch and updated links. See [[2026-12-02-stage-2-second-brain]].
+- 2026-12-02 | brain-query | Codex (draft walkthrough) | Answered the March/June timestamp question from [[engagement-period-comparison-and-buckets]] and [[engagement-trend-timestamps]]. Found no benchmark evidence.
+
+- 2026-12-02 | verification | yashaswini450 | Applied and staged the AI-assisted Stage 2 Second Brain patch in Codespaces. Reviewed the PARA moves in the staged summary and passed `git diff --cached --check`. See [[2026-12-02-stage-2-second-brain]].

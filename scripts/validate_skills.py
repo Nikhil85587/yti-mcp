@@ -1,4 +1,4 @@
-"""CI check: every skills/<name>/SKILL.md follows the Agent Skills format (SK-0.1).
+"""Check standalone and grouped brain skills against the Agent Skills format (SK-0.1).
 
 - YAML frontmatter with `name` and `description`
 - `name` is kebab-case, at most 64 characters, and matches the folder name
@@ -51,7 +51,19 @@ def check_skill(folder: Path) -> list[str]:
 
 
 def main() -> int:
-    folders = sorted(p for p in SKILLS_DIR.iterdir() if p.is_dir()) if SKILLS_DIR.is_dir() else []
+    folders = []
+    if SKILLS_DIR.is_dir():
+        for folder in sorted(SKILLS_DIR.iterdir()):
+            if not folder.is_dir():
+                continue
+            if folder.name == "brain":
+                brain_skills = sorted(skill for skill in folder.iterdir() if skill.is_dir())
+                if not brain_skills:
+                    print("ERROR skills/brain/ contains no skill directories")
+                    return 1
+                folders.extend(brain_skills)
+            else:
+                folders.append(folder)
     if not folders:
         print("No skills found under skills/")
         return 1
