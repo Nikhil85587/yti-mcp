@@ -4,6 +4,23 @@ Per **TQ-7** (`docs/srs/SRS.docx` §6.3.1 and `Context/SDLC_and_Workflow.pdf` §
 
 ---
 
+## Stage 2 local-check evaluation
+
+**Date** — 2026-12-02
+
+**Environment** — Windows, Python 3.12.14, fresh virtual environment and a clean copy of `main` at [`4757ae8`](https://github.com/Nikhil85587/yti-mcp/commit/4757ae84ae961f6d6bd6db2d3865eb5ef9eb6176). Codex ran the commands from the [local-check skill](../skills/local-check/SKILL.md) as a draft evaluation for issue #6. Team review is pending.
+
+| Step | Result | Evidence |
+| --- | --- | --- |
+| Install and build | PASS | `python -m pip install -e ".[dev]"` built and installed the editable package with its declared dependencies. |
+| Offline suite | PASS | `python -m pytest -q` passed all 243 selected tests in 4.23 seconds. |
+| Start stdio server | PASS | `python scripts/check_stdio.py` printed `PASS: stdio server initialized`. |
+| Read a fixture | PASS | The same command printed `PASS: get_video_details returned the fixture video` for `fixtureVid1`. |
+
+The clean install resolved the missing `pywintypes` import from the earlier attempt to reuse a copied package directory. Tests and the smoke probe used fixture mode. The proposed [CI matrix step](../.github/workflows/ci.yml) runs the same probe on Linux, macOS and Windows. Linux and macOS smoke results are pending that CI run.
+
+The suite covered [unapproved playlist writes, one-time creation and uncertain insert outcomes](../tests/system/test_mcp_server.py). The [playlist sequence](design.md#sequence-diagram-for-playlist-creation) and [ADR-0004](adr/0004-playlist-confirmation.md) were checked against the [implementation](../src/yti_mcp/playlist_write.py). The code rejects an expired proposal at lookup, resumes remaining inserts when the prior failure is definite, and blocks automatic retries after an uncertain upstream outcome. The expiry behavior was checked by reading the code.
+
 ## Stage 1 (`v0.1.0`) — `brain-ingest` Skill Evaluation (`SK-3`, Issue #1)
 
 - **Date:** 2026-11-21
@@ -87,3 +104,8 @@ Checked 5 skills: 0 error(s)
 ### Codespaces verification
 
 On 2026-12-02, `yashaswini450` applied and staged the Stage 2 Second Brain patch in GitHub Codespaces. `git diff --cached --check` passed. The staged diff showed the research notes moving from Inbox to Resources and the quota preflight note moving to Areas. This check covered patch application and staging.
+
+- **Verified by** `Kulkarnikeyur`
+- **Offline tests** 243 passed in 3.33 seconds.
+- **MCP server startup** PASS. The stdio server initialized successfully.
+- **Read-only lookup of `fixtureVid1`** PASS. `get_video_details` returned the fixture video.
