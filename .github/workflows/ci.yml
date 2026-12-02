@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest] # NFR-6
+        os: [ubuntu-latest, windows-latest, macos-15-intel] # NFR-6
     env:
       YTI_PROVIDER: fixture # TQ-5: never the live API in CI
     steps:
