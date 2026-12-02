@@ -16,11 +16,11 @@ requirement → issue → PR → test → skill → brain note. Update this in e
 | Shared contracts, MCP server, common errors (NFR-5) | #28 | #29, #32 | `tests/unit/test_ids.py`, `tests/unit/test_models.py`, `tests/system/test_mcp_server.py` | | [interfaces](interfaces.md) |
 | TQ-4 / SEC-1..5 | #16 | | Partial: `tests/integration/test_live_provider.py` (quotaExceeded, rate limits, youtubeSignupRequired, expired sign-in), `tests/unit/test_ids.py` (SEC-3), `tests/system/test_mcp_server.py` (SEC-4 injection fixture) | | |
 | SK-1 video-to-playlist | #17 | | manual skill evaluation pending | video-to-playlist | [video-to-playlist-agent-skill](../brain/resources/video-to-playlist-agent-skill.md) |
-| SK-2 local-check | #6 | | [Stage 2 evaluation](skill-evaluations.md#stage-2-local-check-evaluation), fixture stdio smoke check in CI | [local-check](../skills/local-check/SKILL.md) | [sdlc-requirements](../brain/resources/sdlc-requirements.md) |
+| SK-2 local-check | #6 | #47 | [Stage 2 evaluation](skill-evaluations.md#stage-2-local-check-evaluation), fixture stdio smoke check in CI | [local-check](../skills/local-check/SKILL.md) | [sdlc-requirements](../brain/resources/sdlc-requirements.md) |
 | SK-3 brain-ingest | #1 | | `scripts/validate_brain.py`, [skill-evaluations](skill-evaluations.md) | brain-ingest | [sdlc-requirements](../brain/resources/sdlc-requirements.md) |
-| SK-4 / SK-5 brain-refine/query | #5 | #43 | [Stage 2 evaluations](skill-evaluations.md#stage-2-second-brain-skill-evaluations) | [brain-refine](../skills/brain/brain-refine/SKILL.md), [brain-query](../skills/brain/brain-query/SKILL.md) | [sdlc-requirements](../brain/resources/sdlc-requirements.md) |
-| SE-2 Design docs | #3 | | | | |
-| SB-2 Stage review | #2 | | | | [stage-1-requirements](../brain/projects/stage-1-requirements.md), [stage-1-review](../brain/projects/stage-1-review.md) ||
+| SK-4 / SK-5 brain-refine/query | #5 | #43, #46 | [Stage 2 evaluations](skill-evaluations.md#stage-2-second-brain-skill-evaluations) | [brain-refine](../skills/brain/brain-refine/SKILL.md), [brain-query](../skills/brain/brain-query/SKILL.md) | [sdlc-requirements](../brain/resources/sdlc-requirements.md) |
+| SE-2 Design docs | #3 | #45 | [Design and verification links](design.md#verification-links) | | [Stage 2 review](../brain/projects/stage-2-review.md) |
+| SB-2 Stage review | #2 | | | | [Stage 1 review](../brain/projects/stage-1-review.md), [Stage 2 review](../brain/projects/stage-2-review.md) |
 
 ## FR-1 and FR-2 verification on merged main
 
