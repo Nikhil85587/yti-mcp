@@ -8,6 +8,9 @@ with each feature.
 from __future__ import annotations
 
 import json
+from dataclasses import replace
+from math import ceil
+from time import perf_counter
 from typing import Any
 
 import pytest
@@ -16,6 +19,7 @@ from mcp import Client
 from tests.conftest import MakeContext, provider_calls
 from yti_mcp.app import AppContext
 from yti_mcp.errors import QuotaExceededError, UpstreamError
+from yti_mcp.oauth import READ
 from yti_mcp.providers import FixtureProvider
 from yti_mcp.server import create_server
 
@@ -62,7 +66,10 @@ async def test_get_video_details_end_to_end(ctx: AppContext) -> None:
     assert video["duration_seconds"] == 14 * 60 + 52
     assert video["category_name"] == "Education"
     assert [c["title"] for c in video["chapters"]] == ["Intro", "Memoisation", "Tabulation"]
+    assert [chapter["start_seconds"] for chapter in video["chapters"]] == [0, 150, 550]
     assert result["data"]["metadata_only"] is True
+    assert "chapters" in result["data"]["untrusted_fields"]
+    assert "based on the video's metadata" in result["data"]["summary_guidance"]
     assert "metadata" in result["data"]["summary_guidance"]
     assert "Dynamic Programming in 15 Minutes" in result["summary"]
 
@@ -284,6 +291,26 @@ async def test_similar_channels_through_mcp(ctx: AppContext, channel: str) -> No
     assert provider_calls(ctx).count("search.list") == 2
 
 
+@pytest.mark.parametrize("signed_in", [False, True])
+async def test_live_auth_status_with_mocked_credentials(
+    ctx: AppContext, monkeypatch: pytest.MonkeyPatch, signed_in: bool
+) -> None:
+    ctx.settings = replace(ctx.settings, provider="live")
+    session = {"granted": [READ], "credentials": {"token": "synthetic-status-token"}}
+    monkeypatch.setattr("yti_mcp.oauth.OAuth.load", lambda self: session if signed_in else None)
+
+    result = await call(ctx, "auth_status")
+
+    assert result["ok"] is True
+    assert result["data"] == {
+        "signed_in": signed_in,
+        "scopes": [READ] if signed_in else [],
+        "has_channel": signed_in,
+    }
+    assert "synthetic-status-token" not in json.dumps(result)
+    assert provider_calls(ctx) == (["channels.list"] if signed_in else [])
+
+
 async def test_fixture_auth_status(ctx: AppContext) -> None:
     result = await call(ctx, "auth_status", {})
     assert result["ok"] and result["data"]["signed_in"]
@@ -380,3 +407,33 @@ async def test_engagement_lists_and_periods(ctx: AppContext) -> None:
     result = await call(ctx, "analyse_engagement", {"period_a": period, "period_b": period})
     assert result["ok"] and result["data"]["comparison"]["change"]["count"] == 0
     assert "search.list" not in provider_calls(ctx)
+
+
+@pytest.mark.parametrize(
+    ("tool", "args"),
+    [
+        ("auth_status", {}),
+        ("get_quota_status", {"planned_calls": [{"tool": "get_video_details"}]}),
+        ("get_video_details", {"video": "fixtureVid1"}),
+    ],
+)
+async def test_server_read_fixture_p95(
+    make_context: MakeContext, tool: str, args: dict[str, Any]
+) -> None:
+    durations = []
+    for _ in range(20):
+        ctx = make_context()
+        try:
+            async with Client(create_server(ctx)) as client:
+                start = perf_counter()
+                result = await client.call_tool(tool, args)
+                durations.append(perf_counter() - start)
+            assert result.is_error is False
+            assert result.structured_content is not None
+            assert result.structured_content["ok"] is True
+        finally:
+            ctx.quota.ledger.close()
+
+    p95 = sorted(durations)[ceil(0.95 * len(durations)) - 1]
+    print(f"{tool}: p95={p95:.6f}s (n={len(durations)})")
+    assert p95 <= 5.0

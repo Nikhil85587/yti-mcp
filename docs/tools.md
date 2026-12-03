@@ -78,7 +78,7 @@ through the common error envelope. Titles and channel text remain untrusted data
 
 ## Account setup and status (FR-6)
 
-Register a desktop OAuth client, enable YouTube Data API v3, and store its downloaded JSON outside the checkout. Set YTI_OAUTH_CLIENT_FILE to its absolute path and YTI_PROVIDER=live. Run `yti auth login` and complete consent in the browser. Configure YTI_API_KEY separately for public reads. `auth_status` reports signed_in, scopes and has_channel. After a confirmed playlist request asks for manage access, run `yti auth login --manage` for the same account, then approve again. Use `yti auth logout` to revoke and remove tokens; `yti purge` deletes local working data and credentials. A channel lookup costs one unit. Auth errors include the recovery action.
+Register a desktop OAuth client, enable YouTube Data API v3, and store its downloaded JSON outside the checkout. Set YTI_OAUTH_CLIENT_FILE to its absolute path and YTI_PROVIDER=live. Run `yti auth login` and complete consent in the browser. Configure YTI_API_KEY separately for public reads. `auth_status` reports signed_in, scopes and has_channel. After a confirmed playlist request asks for manage access, run `yti auth login --manage` for the same account, then approve again. Use `yti auth logout` to attempt revocation and remove stored tokens. If revocation cannot be confirmed, the CLI reports local sign-out and directs you to remove access in Google Account connections. Sign-out leaves the local cache intact. `yti purge` deletes local working data and credentials. A channel lookup costs one unit. Auth errors include the recovery action.
 
 ## Playlist proposal and creation (FR-5)
 

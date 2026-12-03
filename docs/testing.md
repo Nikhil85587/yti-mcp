@@ -63,8 +63,28 @@ Yashaswini reproduced the FR-3 and FR-4 checks in GitHub Codespaces on Linux usi
 
 The [Stage 3 vault skill evaluation](skill-evaluations.md#stage-3-second-brain-skill-evaluations) records the scratch-vault replay for `brain-ingest`, `brain-refine`, and `brain-query`.
 
+## FR-6 through FR-8 cases and local results
+
+The local Windows run used Python 3.12 and merged baseline [`aea77c7`](https://github.com/Nikhil85587/yti-mcp/commit/aea77c76383decc704e341378ec134424810e544) plus this patch. The targeted suite passed **120 tests**. The full offline suite passed **286 tests**, with **one live test deselected**. Ruff, mypy, both repository validators and the fixture stdio smoke check passed.
+
+| Requirement | Case and observed outcome | Evidence |
+| --- | --- | --- |
+| FR-6.1 to FR-6.5, CON-7, SEC-1 | Mocked consent starts read-only with PKCE. A pending write enables the manage scope upgrade. `invalid_grant` points to sign-in. Account status reports scopes and channel presence without exposing tokens. Sign-out deletes local credentials regardless of remote revocation, with a clear CLI outcome when confirmation fails. | [OAuth regressions](../tests/unit/test_oauth.py), [MCP account status](../tests/system/test_mcp_server.py), [defect log](defects.md) |
+| FR-7.1 to FR-7.5, TQ-6 | Published costs, persistent per-tool accounting, Pacific-day rollover, playlist reserve and quota status passed. The recommendation estimate includes both category searches, and an insufficient budget produces zero provider calls. | [Quota unit tests](../tests/unit/test_quota.py), [quota guard](../tests/integration/test_quota_guard.py), [account tools](../tests/integration/test_account_tools.py), [MCP quota status](../tests/system/test_mcp_server.py) |
+| FR-8.1 to FR-8.2, SEC-4 | The fixture MCP response reports chapter titles and offsets, marks the result metadata-only and tells the caller to label any summary accordingly. Chapter text is identified as untrusted. | [Chapter parser](../tests/unit/test_chapters.py), [MCP metadata case](../tests/system/test_mcp_server.py) |
+
+| Tool | Fixture samples | Local p95 | SRS limit |
+| --- | ---: | ---: | ---: |
+| `auth_status` | 20 | 0.004069 s | 5 s |
+| `get_quota_status` | 20 | 0.002725 s | 5 s |
+| `get_video_details` | 20 | 0.005431 s | 5 s |
+
+I reproduced the provider checks in GitHub Codespaces on Linux with Python 3.14. The targeted suite passed all 120 tests in 4.34 seconds, and the full offline suite passed all 286 tests in 7.12 seconds, with one live test deselected. Across 20 fixture samples per tool, p95 was 0.003121 s for auth_status, 0.003427 s for get_quota_status, and 0.008488 s for get_video_details. Ruff lint and formatting checks passed, and mypy reported no issues in 31 source files. The validators reported zero errors across 5 skills and 43 vault notes. The stdio smoke check initialized the server and returned the expected fixture video.
+
+**Live check**. Awaiting a credentialed run of the [separate workflow](../.github/workflows/live-tests.yml). The smoke test reads one public video's metadata and checks the two-unit ledger charge with isolated local data. Record the GitHub Actions run URL and whether the test passed, failed, or was skipped.
+
 ## Evidence to add before release
 
 - FR-5 regressions, playlist proposal timing, and the fixture-backed product skill evaluation with the actual observed outcomes. [Issue #17](https://github.com/Nikhil85587/yti-mcp/issues/17)
-- FR-6 through FR-8 verification, the remaining SRS §3.3 resource checks, and the controlled live run outcome. [Issue #13](https://github.com/Nikhil85587/yti-mcp/issues/13) · [Issue #14](https://github.com/Nikhil85587/yti-mcp/issues/14) · [Issue #15](https://github.com/Nikhil85587/yti-mcp/issues/15)
+- Add the remaining SRS §3.3 resource checks and record the controlled live run outcome. [Issue #13](https://github.com/Nikhil85587/yti-mcp/issues/13) · [Issue #14](https://github.com/Nikhil85587/yti-mcp/issues/14) · [Issue #15](https://github.com/Nikhil85587/yti-mcp/issues/15)
 - Remaining security and usability cases, NFR-8 retention review, Stage 3 vault review, and final three-OS CI links and results at the release commit. [Issue #16](https://github.com/Nikhil85587/yti-mcp/issues/16)

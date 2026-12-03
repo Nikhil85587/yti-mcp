@@ -107,18 +107,28 @@ class OAuth:
         record = self.load()
         if not record:
             return
-        token = record["credentials"].get("refresh_token") or record["credentials"]["token"]
+        credentials = record["credentials"]
+        token = credentials.get("refresh_token") or credentials.get("token")
+        revoked = False
         try:
-            response = httpx.post(
-                "https://oauth2.googleapis.com/revoke", data={"token": token}, timeout=10
+            if token:
+                response = httpx.post(
+                    "https://oauth2.googleapis.com/revoke", data={"token": token}, timeout=10
+                )
+                revoked = response.status_code == 200
+                if response.status_code == 400:
+                    body = response.json()
+                    revoked = isinstance(body, dict) and body.get("error") == "invalid_token"
+        except (httpx.HTTPError, ValueError):
+            revoked = False
+        finally:
+            self.forget()
+
+        if not revoked:
+            raise UpstreamError(
+                "You are signed out locally, but Google revocation could not be confirmed.",
+                next_step="Remove YTI-MCP's access in your Google Account connections.",
             )
-            if response.status_code != 200 and not (
-                response.status_code == 400 and response.json().get("error") == "invalid_token"
-            ):
-                raise UpstreamError("Revocation was not confirmed. Retry sign-out.")
-        except (httpx.HTTPError, ValueError) as exc:
-            raise UpstreamError("Could not confirm token revocation. Retry sign-out.") from exc
-        self.forget()
 
     def forget(self) -> None:
         if self.load():
