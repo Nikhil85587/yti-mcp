@@ -18,7 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       YTI_PROVIDER: live
-      YTI_DAILY_SHARE: "1500" # fixed per-run budget
+      YTI_DAILY_SHARE: "2" # videos.list and videoCategories.list
+      YTI_PLAYLIST_RESERVE: "0" # this smoke test only reads public metadata
       YTI_API_KEY: ${{ secrets.YTI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
@@ -27,8 +28,7 @@ jobs:
       - run: pip install -e ".[dev]"
       - name: Run live tests
         if: env.YTI_API_KEY != ''
-        # exit code 5 = no live tests collected yet; treat as success until they exist
-        run: pytest -m live -o addopts="" || test $? -eq 5
+        run: python -m pytest -q -o addopts="" -m live tests/integration/test_public_live_smoke.py
       - name: Skip (no API key configured)
         if: env.YTI_API_KEY == ''
         run: echo "YTI_API_KEY secret not set; skipping live tests."
