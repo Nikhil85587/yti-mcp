@@ -55,8 +55,9 @@ def tool_handler(
                 return error_envelope(exc)
             except YTIError as exc:
                 return error_envelope(exc)
-            except Exception:
-                log.exception("Unexpected error in tool %s", name)
+            except Exception as exc:
+                # Exception messages and tracebacks can contain raw upstream or account data.
+                log.error("Unexpected error in tool %s (%s)", name, type(exc).__name__)
                 return error_envelope(YTIError(f"{name} failed unexpectedly."))
 
         return wrapper
