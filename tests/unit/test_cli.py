@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import json
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
 
 from yti_mcp.cli import main
+from yti_mcp.providers.metadata_cache import MetadataCache
 from yti_mcp.quota import QuotaLedger, QuotaManager
 
 
@@ -56,6 +59,21 @@ def test_purge_deletes_only_owned_files_and_keeps_ledger(data_dir: Path) -> None
         "quota-ledger.sqlite3",
         "someone-elses-file.txt",
     ]
+
+
+def test_cache_prune_without_running_server_keeps_quota_ledger(data_dir: Path) -> None:
+    path = data_dir / "yti.sqlite3"
+    cache = MetadataCache(path, clock=lambda: 1.0)
+    cache.put("videos", {"expired": {"id": "expired"}})
+    ledger = QuotaLedger(data_dir / "quota-ledger.sqlite3")
+    QuotaManager(ledger).record_call("videos.list")
+    ledger.close()
+
+    assert main(["cache-prune"]) == 0
+
+    with closing(sqlite3.connect(path)) as db:
+        assert db.execute("SELECT COUNT(*) FROM public_metadata_cache").fetchone() == (0,)
+    assert (data_dir / "quota-ledger.sqlite3").is_file()
 
 
 def test_purge_with_nothing_to_delete(data_dir: Path, capsys: pytest.CaptureFixture[str]) -> None:

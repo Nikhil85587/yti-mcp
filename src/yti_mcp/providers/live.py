@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import logging
+import sqlite3
 import time
 from collections.abc import Callable, Sequence
 from typing import Any
@@ -44,12 +45,24 @@ from yti_mcp.providers.base import (
     available_video,
     batches,
 )
+from yti_mcp.providers.metadata_cache import MetadataCache
 
 log = logging.getLogger(__name__)
 
 BASE_URL = "https://www.googleapis.com/youtube/v3"
 VIDEO_PARTS = "snippet,contentDetails,statistics,topicDetails,status"
 CHANNEL_PARTS = "snippet,contentDetails,statistics,topicDetails,brandingSettings"
+VIDEO_FIELDS = (
+    "items(id,snippet(title,description,channelId,channelTitle,publishedAt,categoryId,tags,"
+    "defaultAudioLanguage,defaultLanguage,liveBroadcastContent),contentDetails(duration),"
+    "statistics(viewCount,likeCount,commentCount),topicDetails(topicCategories),"
+    "status(privacyStatus,uploadStatus))"
+)
+CHANNEL_FIELDS = (
+    "items(id,snippet(title,description,customUrl,publishedAt),contentDetails(relatedPlaylists(uploads)),"
+    "statistics(videoCount,subscriberCount,hiddenSubscriberCount),topicDetails(topicCategories),"
+    "brandingSettings(channel(keywords)))"
+)
 
 TokenProvider = Callable[[], str]
 """Returns a valid OAuth access token, refreshing it if needed. Raises
@@ -73,6 +86,7 @@ class LiveProvider:
         max_retries: int = 3,
         transport: httpx.BaseTransport | None = None,
         sleep: Callable[[float], None] = time.sleep,
+        metadata_cache: MetadataCache | None = None,
     ) -> None:
         self._api_key = api_key
         self._on_call = on_call
@@ -81,6 +95,7 @@ class LiveProvider:
         self._timeout = timeout
         self._max_retries = max_retries
         self._sleep = sleep
+        self._metadata_cache = metadata_cache if api_key else None
         self._client = httpx.Client(
             base_url=BASE_URL,
             timeout=timeout,
@@ -199,32 +214,60 @@ class LiveProvider:
     # --- Public data -------------------------------------------------------------
 
     def get_videos(self, video_ids: Sequence[str]) -> list[Video]:
-        found: dict[str, Video] = {}
-        order: list[str] = []
-        for batch in batches(video_ids):
-            order.extend(batch)
-            data = self._request(
-                "videos.list", "GET", "/videos", params={"part": VIDEO_PARTS, "id": ",".join(batch)}
-            )
-            for item in data.get("items", []):
-                if available_video(item):
-                    found[item["id"]] = Video.from_api(item)
-        return [found[i] for i in order if i in found]
+        items = self._read_metadata("videos", video_ids, VIDEO_PARTS, VIDEO_FIELDS)
+        return [Video.from_api(item) for item in items if available_video(item)]
 
     def get_channels(self, channel_ids: Sequence[str]) -> list[Channel]:
-        found: dict[str, Channel] = {}
-        order: list[str] = []
-        for batch in batches(channel_ids):
-            order.extend(batch)
-            data = self._request(
-                "channels.list",
-                "GET",
-                "/channels",
-                params={"part": CHANNEL_PARTS, "id": ",".join(batch)},
-            )
-            for item in data.get("items", []):
-                found[item["id"]] = Channel.from_api(item)
-        return [found[i] for i in order if i in found]
+        items = self._read_metadata("channels", channel_ids, CHANNEL_PARTS, CHANNEL_FIELDS)
+        return [Channel.from_api(item) for item in items]
+
+    def _read_metadata(
+        self, kind: str, ids: Sequence[str], parts: str, fields: str
+    ) -> list[dict[str, Any]]:
+        result: list[dict[str, Any]] = []
+        for batch in batches(ids):
+            found = self._cached_metadata(kind, batch)
+            misses = [item_id for item_id in batch if item_id not in found]
+            if misses:
+                fresh = self._fetch_metadata(kind, misses, parts, fields)
+                self._store_metadata(kind, fresh)
+                found.update(fresh)
+            result.extend(found[item_id] for item_id in batch if item_id in found)
+        return result
+
+    def _fetch_metadata(
+        self, kind: str, ids: list[str], parts: str, fields: str
+    ) -> dict[str, dict[str, Any]]:
+        data = self._request(
+            f"{kind}.list",
+            "GET",
+            f"/{kind}",
+            params={"part": parts, "fields": fields, "id": ",".join(ids)},
+        )
+        return {item["id"]: item for item in data.get("items", []) if item["id"] in ids}
+
+    def _cached_metadata(self, kind: str, ids: list[str]) -> dict[str, dict[str, Any]]:
+        if self._metadata_cache is not None:
+            try:
+                return self._metadata_cache.get(kind, ids)
+            except (sqlite3.Error, ValueError):
+                log.warning("Public metadata cache could not be read")
+        return {}
+
+    def _store_metadata(self, kind: str, items: dict[str, dict[str, Any]]) -> None:
+        if self._metadata_cache is None:
+            return
+        if kind == "videos":
+            items = {
+                item_id: item
+                for item_id, item in items.items()
+                if available_video(item) and item.get("status", {}).get("privacyStatus") == "public"
+            }
+        if items:
+            try:
+                self._metadata_cache.put(kind, items)
+            except sqlite3.Error:
+                log.warning("Public metadata cache could not be written")
 
     def resolve_handle(self, handle: str) -> Channel | None:
         data = self._request(

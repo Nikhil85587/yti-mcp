@@ -8,6 +8,7 @@ expired sign-in, timeouts.
 from __future__ import annotations
 
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -22,6 +23,7 @@ from yti_mcp.errors import (
     UpstreamError,
 )
 from yti_mcp.providers import LiveProvider
+from yti_mcp.providers.metadata_cache import CACHE_TTL_SECONDS, MetadataCache
 
 Handler = Callable[[httpx.Request], httpx.Response]
 
@@ -43,6 +45,7 @@ class Harness:
         *,
         api_key: str | None = "test-key",
         token: str | None = None,
+        cache: MetadataCache | None = None,
     ) -> None:
         self.requests: list[httpx.Request] = []
         self.charged: list[str] = []
@@ -58,6 +61,7 @@ class Harness:
             token_provider=(lambda: token) if token else None,
             transport=httpx.MockTransport(recording),
             sleep=self.sleeps.append,
+            metadata_cache=cache,
         )
 
 
@@ -73,9 +77,81 @@ def test_videos_request_shape_and_key_header() -> None:
     request = h.requests[0]
     assert request.url.path == "/youtube/v3/videos"
     assert request.url.params["part"] == "snippet,contentDetails,statistics,topicDetails,status"
+    assert "status(privacyStatus,uploadStatus)" in request.url.params["fields"]
     assert request.headers["X-Goog-Api-Key"] == "test-key"
     assert "test-key" not in str(request.url)  # never in URLs or logs
     assert h.charged == ["videos.list"]
+
+
+def test_public_metadata_cache_persists_order_and_expires(tmp_path: Path) -> None:
+    now = 100_000.0
+
+    def clock() -> float:
+        return now
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        ids = request.url.params["id"].split(",")
+        return httpx.Response(
+            200,
+            json={
+                "items": [
+                    {**video_item(item_id), "status": {"privacyStatus": "public"}}
+                    for item_id in reversed(ids)
+                ]
+            },
+        )
+
+    path = tmp_path / "yti.sqlite3"
+    first = Harness(handler, cache=MetadataCache(path, clock=clock))
+    first.provider.get_videos(["a"])
+    second = Harness(handler, cache=MetadataCache(path, clock=clock))
+    assert [video.id for video in second.provider.get_videos(["b", "a", "b"])] == ["b", "a"]
+    assert [request.url.params["id"] for request in second.requests] == ["b"]
+    assert second.charged == ["videos.list"]
+
+    now += CACHE_TTL_SECONDS
+    second.provider.get_videos(["a", "b"])
+    assert [request.url.params["id"] for request in second.requests] == ["b", "a,b"]
+    assert second.charged == ["videos.list", "videos.list"]
+
+
+def test_nonpublic_missing_and_oauth_data_do_not_enter_cache(tmp_path: Path) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        ids = request.url.params["id"].split(",")
+        items = {
+            "public": {**video_item("public"), "status": {"privacyStatus": "public"}},
+            "unlisted": {**video_item("unlisted"), "status": {"privacyStatus": "unlisted"}},
+            "private": {**video_item("private"), "status": {"privacyStatus": "private"}},
+        }
+        return httpx.Response(200, json={"items": [items[i] for i in ids if i in items]})
+
+    cache = MetadataCache(tmp_path / "yti.sqlite3")
+    oauth = Harness(handler, api_key=None, token="fixture-token", cache=cache)
+    oauth.provider.get_videos(["public"])
+    assert cache.get("videos", ["public"]) == {}
+
+    public = Harness(handler, cache=cache)
+    ids = ["public", "unlisted", "private", "missing"]
+    assert [video.id for video in public.provider.get_videos(ids)] == ["public", "unlisted"]
+    public.provider.get_videos(ids)
+    assert [request.url.params["id"] for request in public.requests] == [
+        "public,unlisted,private,missing",
+        "unlisted,private,missing",
+    ]
+
+
+def test_channel_cache_is_separate_from_video_cache(tmp_path: Path) -> None:
+    h = Harness(
+        lambda _: httpx.Response(
+            200, json={"items": [{"id": "channel", "snippet": {"title": "C"}}]}
+        ),
+        cache=MetadataCache(tmp_path / "yti.sqlite3"),
+    )
+    assert [channel.title for channel in h.provider.get_channels(["channel"])] == ["C"]
+    assert [channel.title for channel in h.provider.get_channels(["channel"])] == ["C"]
+    assert h.charged == ["channels.list"]
+    h.provider.get_videos(["channel"])
+    assert h.charged == ["channels.list", "videos.list"]
 
 
 def test_unavailable_video_metadata_is_excluded_before_ranking() -> None:

@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import sqlite3
 import sys
 from pathlib import Path
 
 from yti_mcp import __version__
 from yti_mcp.config import Settings
 from yti_mcp.errors import InvalidInputError, YTIError
+from yti_mcp.providers.metadata_cache import MetadataCache
 from yti_mcp.quota import QuotaLedger, QuotaManager
 
 
@@ -20,6 +22,7 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("serve", help="start the MCP server over stdio")
     sub.add_parser("quota", help="show today's live-API quota usage from the ledger")
+    sub.add_parser("cache-prune", help="delete expired public metadata from the working database")
     purge = sub.add_parser(
         "purge", help="delete local cache, proposals and tokens (the quota ledger is kept)"
     )
@@ -50,6 +53,17 @@ def _dispatch(args: argparse.Namespace) -> int:
         return _quota(settings)
     if args.command == "purge":
         return _purge(settings, assume_yes=args.yes)
+    if args.command == "cache-prune":
+        try:
+            if settings.db_path.is_file():
+                MetadataCache(settings.db_path)
+        except sqlite3.Error:
+            print(
+                "Could not prune the public metadata cache. Check local storage.", file=sys.stderr
+            )
+            return 1
+        print("Expired public metadata pruned.")
+        return 0
 
     from yti_mcp.app import build_context
     from yti_mcp.oauth import OAuth
