@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from typing import Literal
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import ParseResult, parse_qs, unquote, urlparse
 
 from yti_mcp.errors import InvalidInputError
 
@@ -41,7 +41,7 @@ def extract_video_id(value: str) -> str:
     if VIDEO_ID_RE.fullmatch(text):
         return text
 
-    url = urlparse(text if "://" in text else f"https://{text}")
+    url = _parse_url(text, "video")
     host = (url.hostname or "").lower()
     parts = [p for p in url.path.split("/") if p]
     candidate: str | None = None
@@ -75,7 +75,7 @@ def parse_channel_ref(value: str) -> ChannelRef:
     if HANDLE_RE.fullmatch(text):
         return ChannelRef("handle", text)
 
-    url = urlparse(text if "://" in text else f"https://{text}")
+    url = _parse_url(text, "channel")
     if (url.hostname or "").lower() in _YOUTUBE_HOSTS:
         parts = [unquote(p) for p in url.path.split("/") if p]
         if len(parts) >= 2 and parts[0] == "channel" and CHANNEL_ID_RE.fullmatch(parts[1]):
@@ -88,6 +88,17 @@ def parse_channel_ref(value: str) -> ChannelRef:
         next_step="Pass a youtube.com/@handle link, an @handle, or a channel ID starting with UC.",
         details={"parameter": "channel"},
     )
+
+
+def _parse_url(text: str, parameter: str) -> ParseResult:
+    try:
+        return urlparse(text if "://" in text else f"https://{text}")
+    except ValueError as exc:
+        raise InvalidInputError(
+            f"The {parameter} URL is malformed.",
+            next_step=f"Pass a valid YouTube {parameter} URL or ID.",
+            details={"parameter": parameter},
+        ) from exc
 
 
 def _clean(value: object, parameter: str) -> str:

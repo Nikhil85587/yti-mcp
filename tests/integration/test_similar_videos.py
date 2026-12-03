@@ -34,3 +34,24 @@ def test_over_budget_before_seed_lookup(make_context: MakeContext) -> None:
     ctx = make_context(daily_share=1101)
     assert find_similar_videos(ctx, "fixtureVid1")["error"]["code"] == "quota_budget_exceeded"
     assert provider_calls(ctx) == []
+
+
+def test_search_uses_seed_metadata_and_known_category(
+    ctx: AppContext, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seed = Video(
+        "fixtureVid1", "graphs", "treewidth", "c", "C", tags=("pathfinding",), category_id="27"
+    )
+    search_calls: list[tuple[str, str | None]] = []
+
+    def search(query: str, *, category_id: str | None) -> list[str]:
+        search_calls.append((query, category_id))
+        return []
+
+    monkeypatch.setattr(ctx.provider, "get_videos", lambda ids: [seed] if ids == [seed.id] else [])
+    monkeypatch.setattr(ctx.provider, "search_videos", search)
+
+    assert find_similar_videos(ctx, seed.id)["ok"]
+    [(query, category)] = search_calls
+    assert set(query.split()) == {"graphs", "treewidth", "pathfinding"}
+    assert category == "27"

@@ -69,3 +69,20 @@ def test_profile_similarity_uses_category_duration_and_text() -> None:
     assert top.id == "same" and top.score == pytest.approx(1)
     assert bottom.features["upload_duration"] == pytest.approx(0.05)
     assert bottom.features["topics"] == bottom.features["primary_category"] == 0
+
+
+def test_equal_channel_scores_use_id_order_and_explain_top_contributions() -> None:
+    seed = Channel("seed", "Seed", description="algebra", topic_categories=("math",))
+    video = Video("v", "vectors", "", "seed", "Seed", duration_seconds=1200, category_id="27")
+    profile = ChannelProfile(seed, [video])
+    candidates = [ChannelProfile(replace(seed, id=key), [video]) for key in ("b", "a")]
+
+    first, second = rank_channels(profile, candidates)
+
+    assert (first.id, second.id) == ("a", "b")
+    assert first.score == second.score == pytest.approx(1)
+    assert [row["feature"] for row in first.explanation()] == [
+        "profile_text",
+        "topics",
+        "primary_category",
+    ]

@@ -1,0 +1,52 @@
+# Stage 3 testing plan and results
+
+The test plan follows [SRS v0.4](srs/SRS.docx) §6.3 and requirements TQ-1 through TQ-8. The acceptance baseline is `main` at [`ecd069f`](https://github.com/Nikhil85587/yti-mcp/commit/ecd069f35e7b42b0e9d3add062bfca682df3c643), which passed **248 offline tests** on Windows and the [GitHub CI matrix](https://github.com/Nikhil85587/yti-mcp/actions/runs/47038645371).
+
+## Test plan
+
+| Scope | Acceptance evidence |
+| --- | --- |
+| Unit and integration (TQ-1, TQ-2) | Test ranking, filtering, selection, and quota rules in isolation. Test interactions with fixture providers, mocked HTTP, SQLite and the keyring boundary. |
+| MCP system tests (TQ-3) | Invoke each of FR-1 through FR-5 through the actual MCP client interface. Assert successful behavior, structured results and meaningful errors. Use synthetic account data and fixture-only playlist writes. |
+| Negative cases and quota (TQ-4, TQ-6) | Cover malformed inputs, unavailable videos, hidden or missing metadata, quota exhaustion, missing YouTube channel, expired authorization and rate limits. Assert that rejected requests issue zero upstream calls where required. |
+| Security and privacy (SEC-1 to SEC-5) | Verify OAuth scopes and credential storage with mocks, CI secret scanning, input validation, user-originated write approval, and the synthetic-data and logging boundaries. |
+| Performance and portability (NFR-6, NFR-7) | Run offline CI and the stdio smoke probe on Windows, Linux and macOS. Measure fixture-backed MCP calls at p95 against 5 seconds for reads and 15 seconds for playlist proposal creation. |
+| Skill evaluation and defects (TQ-7, TQ-8) | Record the fixture-backed `video-to-playlist` evaluation and refresh the other skill evidence in [skill evaluations](skill-evaluations.md). Link significant defects to regression tests in the [defect log](defects.md). |
+
+Regular CI uses fixtures or mocks. The [separate live workflow](../.github/workflows/live-tests.yml) uses its allotted quota. Record whether the live check ran, skipped, or failed independently of the offline results.
+
+## FR-1 and FR-2 cases
+
+| Requirement | Case and expected outcome | Evidence |
+| --- | --- | --- |
+| FR-1.1, FR-2.1, SEC-3 | Resolve supported video and channel references. Reject malformed or oversized references with `invalid_input` and a next step. Reject invalid limits or types before a provider call. | [ID parser tests](../tests/unit/test_ids.py), [MCP system tests](../tests/system/test_mcp_server.py), [Stage 3 validation](../tests/system/test_stage_3_similarity.py) |
+| FR-1.2–7 | Build the candidate query from seed metadata and its known category. Remove duplicates and unavailable results. Explain ranked matches and warn when the seed lacks tags. | [Video integration tests](../tests/integration/test_similar_videos.py), [video scoring tests](../tests/unit/test_video_similarity.py), [MCP system tests](../tests/system/test_mcp_server.py) |
+| FR-1.8–10 | Verify Shorts inclusion rules, the 99/100-view boundary, the inclusive similarity margin, and neutral treatment of hidden engagement counts. | [Video integration tests](../tests/integration/test_similar_videos.py), [video scoring tests](../tests/unit/test_video_similarity.py) |
+| FR-2.2–5 | Profile recent uploads, use both candidate sources, exclude the seed and channels without public uploads, and return top features in deterministic order when scores tie. | [Channel integration tests](../tests/integration/test_similar_channels.py), [MCP system tests](../tests/system/test_mcp_server.py) |
+| NFR-4, SEC-5 | Scan checked-in JSON for email and credential patterns and verify the signed-in fixture uses synthetic identities, likes and subscriptions. Exercise an unexpected provider failure and check that its private marker reaches neither logs nor the MCP result. | [Fixture and log privacy tests](../tests/system/test_fixture_privacy.py) |
+| NFR-7 | Measure fixture-backed calls with a fresh application context per sample and time each request after MCP session initialization. | [Timed similarity tests](../tests/system/test_stage_3_similarity.py) |
+
+## Local execution to date
+
+The Stage 3 FR-1/FR-2 and privacy work was checked on Windows with Python 3.12.14 using a local checkout of `ecd069f` plus the changes in this workstream. The targeted run passed **21 tests** and the full offline suite passed **263 tests**. Ruff lint and format checks and mypy passed.
+
+| Tool | Fixture samples | Local p95 | SRS limit |
+| --- | ---: | ---: | ---: |
+| `find_similar_videos` | 20 | 0.009817 s | 5 s |
+| `find_similar_channels` | 20 | 0.017285 s | 5 s |
+
+Run the full suite and the Stage 3 similarity timings from an activated development environment:
+
+```bash
+python -m pytest -q
+python -m pytest -q -s tests/system/test_stage_3_similarity.py
+python scripts/validate_skills.py
+python scripts/validate_brain.py
+```
+
+## Evidence to add before release
+
+- FR-3 and FR-4 unit, provider integration, MCP behavior and fixture timing results. [Issue #10](https://github.com/Nikhil85587/yti-mcp/issues/10) · [Issue #11](https://github.com/Nikhil85587/yti-mcp/issues/11)
+- FR-5 regressions, playlist proposal timing, and the fixture-backed product skill evaluation with the actual observed outcomes. [Issue #17](https://github.com/Nikhil85587/yti-mcp/issues/17)
+- FR-6 through FR-8 verification, the remaining SRS §3.3 resource checks, and the controlled live run outcome. [Issue #13](https://github.com/Nikhil85587/yti-mcp/issues/13) · [Issue #14](https://github.com/Nikhil85587/yti-mcp/issues/14) · [Issue #15](https://github.com/Nikhil85587/yti-mcp/issues/15)
+- Remaining security and usability cases, NFR-8 retention review, Stage 3 vault review, and final three-OS CI links and results at the release commit. [Issue #16](https://github.com/Nikhil85587/yti-mcp/issues/16)
