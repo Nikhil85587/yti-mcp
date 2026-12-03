@@ -12,6 +12,13 @@ def test_defaults() -> None:
     assert s.daily_share == 2000
     assert s.playlist_reserve == 1000
     assert s.api_key is None
+    assert not s.persistent_cache
+
+
+def test_persistent_cache_is_opt_in() -> None:
+    assert Settings.from_env({"YTI_PERSISTENT_CACHE": "1"}).persistent_cache
+    with pytest.raises(InvalidInputError, match="YTI_PERSISTENT_CACHE"):
+        Settings.from_env({"YTI_PERSISTENT_CACHE": "yes"})
 
 
 def test_reads_environment() -> None:

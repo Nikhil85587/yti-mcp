@@ -72,6 +72,14 @@ Settings come from real environment variables (see [.env.example](.env.example))
 | `YTI_DATA_DIR` | `~/.yti-mcp` | Quota ledger and cache. `yti purge` deletes the cache and keeps the ledger. |
 | `YTI_PLAYLIST_TOLERANCE` | `0.10` | Allowed proportional difference from the requested playlist duration (0–1) |
 | `YTI_CLIENT_APPROVES_WRITES` | unset | Set to `1` only when the MCP client enforces per-call human approval for playlist writes |
+| `YTI_PERSISTENT_CACHE` | `0` | Set to `1` to cache public video and channel metadata in live API-key mode |
+
+Enable persistent metadata caching only on an installation that runs `yti cache-prune` daily
+against the same `YTI_DATA_DIR`, including when the MCP server is stopped. Run the cleanup from a
+system scheduler and keep the default `0` on devices that may be offline for extended periods.
+Entries expire after 24 hours. The server prunes them at startup and on reads. `yti purge` removes
+the working database and preserves the quota ledger. If you stop scheduling cleanup, purge the
+working database before leaving the installation inactive.
 
 ## Repository layout
 

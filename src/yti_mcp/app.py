@@ -14,6 +14,7 @@ from time import monotonic
 
 from yti_mcp.config import Settings
 from yti_mcp.providers import FixtureProvider, LiveProvider, YouTubeProvider
+from yti_mcp.providers.metadata_cache import MetadataCache
 from yti_mcp.quota import QuotaLedger, QuotaManager
 
 
@@ -64,12 +65,18 @@ def build_context(settings: Settings | None = None) -> AppContext:
         from yti_mcp.oauth import OAuth
 
         oauth = OAuth(settings.data_dir)
+        metadata_cache = (
+            MetadataCache(settings.db_path)
+            if settings.persistent_cache and settings.api_key
+            else None
+        )
         provider = LiveProvider(
             token_provider=oauth.token,
             write_token_provider=lambda: oauth.token(manage=True),
             api_key=settings.api_key,
             on_call=quota.record_call,
             timeout=settings.request_timeout,
+            metadata_cache=metadata_cache,
         )
     else:
         provider = FixtureProvider(settings.fixtures_dir, on_call=quota.record_call)

@@ -28,6 +28,7 @@ class Settings:
     request_timeout: float = 10.0  # SRS §3.4
 
     video_weights: tuple[float, ...] = DEFAULT_VIDEO_WEIGHTS
+    persistent_cache: bool = False
 
     @property
     def ledger_path(self) -> Path:
@@ -63,6 +64,9 @@ class Settings:
             raise _config_error(f"YTI_REGION must be a 2-letter country code, not {region!r}.")
 
         api_key = (env.get("YTI_API_KEY") or "").strip() or None
+        persistent_cache = env.get("YTI_PERSISTENT_CACHE", "0").strip()
+        if persistent_cache not in {"0", "1"}:
+            raise _config_error("YTI_PERSISTENT_CACHE must be 0 or 1.")
         return cls(
             provider=provider,
             video_weights=_weights(env),
@@ -72,6 +76,7 @@ class Settings:
             daily_share=daily_share,
             playlist_reserve=playlist_reserve,
             region=region,
+            persistent_cache=persistent_cache == "1",
         )
 
 
