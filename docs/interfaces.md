@@ -1,6 +1,6 @@
-# Shared interfaces (frozen contract)
+# Shared interfaces
 
-Status: **proposed for review** (team plan rule 1, "freeze interfaces by Day 2"). Both teams build against this. To change it, open a PR that updates this file, the code and the contract tests together, and have one member of each team approve it.
+**Status** — Implemented tool contract awaiting sign-off from Team A and Team B under [issue #28](https://github.com/Nikhil85587/yti-mcp/issues/28). The shared models and errors landed in [PR #29](https://github.com/Nikhil85587/yti-mcp/pull/29). The MCP tool wiring landed in [PR #32](https://github.com/Nikhil85587/yti-mcp/pull/32). Changes to the contract require a PR that updates this document, the implementation and its tests together, with one approval from each team.
 
 Source: SRS §3.3, §4 and §6.2. Decisions: [ADR-0002](adr/0002-python-mcp-sdk-stdio-provider-interface.md).
 
@@ -30,7 +30,7 @@ AI client ──MCP/stdio──▶ server.py ──▶ tools/*.py ──▶ serv
 | `yti_mcp/errors.py` | shared (written by B1, Nikhil) | Error codes below. |
 | `yti_mcp/providers/` | B1 (Nikhil) | The only code that talks to YouTube (SE-6). |
 | `yti_mcp/quota.py` | B1 (Nikhil) | Cost table, tool plans, ledger, pre-flight (FR-7). |
-| services (to add, e.g. `yti_mcp/services/similarity.py`) | feature owner | Pure logic over models. Takes a provider, never HTTP. |
+| Feature modules such as `yti_mcp/similarity.py` and `yti_mcp/channel_similarity.py` | feature owner | Work with shared models and the provider interface. HTTP transport belongs to the live provider. |
 
 ## 2. Tool response envelope
 
@@ -77,7 +77,9 @@ Every tool returns JSON with `ok`:
 | `auth_status` | none | B1 Nikhil, #13 |
 | `get_quota_status` | `planned_calls?: list[PlannedCall]` | B1 Nikhil, #14 (done) |
 
-The stubs in `yti_mcp/tools/planned.py` already validate these parameters. Replace each stub's body and keep its signature and validation.
+The [server wiring](../src/yti_mcp/server.py) defines the public tool schemas. The [MCP system tests](../tests/system/test_mcp_server.py) exercise the registered tools and error envelope. The server obtains playlist approval from the MCP client before it calls the internal creation handler. The public `create_playlist` schema takes a proposal ID.
+
+The MCP resource registrations listed in SRS §3.3 are planned. The current server exposes tool calls for video and channel metadata and for account-based recommendations and engagement analysis. See the [design baseline](design.md#logical-data-model-and-storage).
 
 Accepted input formats (`yti_mcp/parsing/ids.py`):
 - **Videos:** a bare 11-character ID, or a `youtube.com/watch?v=`, `youtu.be/`, `/shorts/`, `/embed/`, `/live/` or `youtube-nocookie.com/embed/` URL.
