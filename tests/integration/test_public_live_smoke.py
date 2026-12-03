@@ -35,8 +35,7 @@ def test_public_metadata_and_quota_charge(tmp_path: Path) -> None:
         assert result["ok"], result.get("error")
         assert result["data"]["video"]["id"] == PUBLIC_VIDEO_ID
         assert result["data"]["metadata_only"] is True
-        assert result["warnings"] is not None
-        assert "The category name could not be loaded." not in result["warnings"]
+        assert result["data"]["video"]["category_name"]
         assert ctx.quota.used_today() == 2
     finally:
         provider.close()
