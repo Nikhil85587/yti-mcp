@@ -1,6 +1,6 @@
 # ADR-0006 · Cache public metadata with explicit expiry
 
-- **Status** — Proposed for review
+- **Status** — Implemented in [PR #50](https://github.com/Nikhil85587/yti-mcp/pull/50)
 - **Date** — 2026-12-02
 - **Review owner** — Nikhil, Team B1
 - **Requirements** — NFR-4, NFR-8, CON-2, FR-7, SE-6 and SRS §6.2.2
@@ -11,11 +11,11 @@
 
 Repeated lookups consume quota and add latency. The current [application context](../../src/yti_mcp/app.py) keeps regional category names in memory for 24 hours. A persistent metadata cache would help across server restarts. The [SRS](../srs/SRS.docx) sets a 30-day ceiling for cached metadata and requires local data disposal through `yti purge`. The [quota note](../../brain/areas/youtube-api-quota.md) explains the installation share and reserved units for playlist writes.
 
-## Proposed decision
+## Decision
 
-Cache successful public video and channel lookups in the existing live-mode working SQLite database. Preserve the provider interface and make caching transparent to its callers. Start with a **24-hour TTL** from the last successful upstream response, using the entity type and canonical YouTube ID as the cache key. Keep the existing per-process category cache. Treat expired entries as misses and refresh them only after a successful upstream read. Delete expired rows on startup and cache access. Before enabling persistence, verify that the operational cleanup design also meets the retention ceiling for installations that stay inactive.
+Cache successful public video and channel lookups in the existing live-mode working SQLite database. Preserve the provider interface and make caching transparent to its callers. Start with a **24-hour TTL** from the last successful upstream response, using the entity type and canonical YouTube ID as the cache key. Keep the existing per-process category cache. Treat expired entries as misses and refresh them only after a successful upstream read. Delete expired rows on startup and cache access. Persistence defaults to off. Enable it only on installations with daily scheduled cleanup against the same database. Purge the database before leaving the installation inactive.
 
-Store only the public fields used by the project and their fetch and expiry timestamps. Authenticated personal-library results, credentials, search responses, negative results and write responses stay outside this cache. Preserve request ordering and partial-result behavior when satisfying a batch from a mixture of hits and misses. Keep the feature isolated from fixture mode so CI exercises it with synthetic data and a fake upstream provider.
+Store the public API metadata payload and fetch timestamp. Derive expiry from the timestamp and the 24-hour TTL. Authenticated personal-library results, credentials, search responses, negative results and write responses stay outside this cache. Preserve request ordering and partial-result behavior when satisfying a batch from a mixture of hits and misses. Keep the feature isolated from fixture mode so CI exercises it with synthetic data and a fake upstream provider.
 
 Keep worst-case workflow preflight in place. Cache hits consume no upstream units. Each API request on a miss still goes through the existing quota guard and is recorded at the provider boundary. The working database follows the existing `yti purge` path, while quota accounting remains in the separate ledger to preserve the day’s usage. Expired playlist proposals follow their own 15-minute lifetime.
 
@@ -27,4 +27,4 @@ Keep worst-case workflow preflight in place. Cache hits consume no upstream unit
 
 ## Consequences and follow-up
 
-Validate TTL expiry using a controlled clock, mixed cache-hit batches, upstream failure behavior, quota accounting for hits and misses, and purge with the ledger preserved. Review the storage schema, data lifecycle, and operational cleanup before implementing the persistent cache. The ADR proposes a design. The current checkout implements the category cache only.
+The [Stage 3 retention review](../testing.md#stage-3-usability-and-retention-review) links the clock-controlled expiry, public-data filtering, stopped-server prune and purge checks. Operators configure the daily job on each installation that enables persistence. See the [setup instructions](../../README.md#configuration).

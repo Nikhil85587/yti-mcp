@@ -4,6 +4,13 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
+
+- Exposed public video and channel resources, signed-in library resources and the local quota resource over MCP. Added fixture-backed discovery, read, access and budget checks.
+- Added opt-in SQLite caching for public metadata, expiry and offline pruning.
+- Verified FR-1 through FR-8 across fixtures and recorded three-platform CI and a separately budgeted public API smoke run.
+- Fixed recommendation discovery, OAuth sign-out and playlist confirmation and recovery edge cases. See the [defect log](docs/defects.md), [skill evaluations](docs/skill-evaluations.md) and [stage retrospective](brain/projects/stage-3-review.md).
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

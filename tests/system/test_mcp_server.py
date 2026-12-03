@@ -395,9 +395,12 @@ async def test_uncertain_playlist_item_write_is_not_retried(
     assert provider_calls(ctx) == calls_after_failure
 
 
-async def test_recommendations_return_ranked_rows(ctx: AppContext) -> None:
+async def test_recommendations_return_ranked_rows(
+    make_context: MakeContext, recommendation_sample
+) -> None:
+    ctx = make_context(fixture_path=recommendation_sample)
     result = await call(ctx, "recommend_videos", {"limit": 3})
-    assert result["ok"] and len(result["data"]["videos"]) <= 3
+    assert result["ok"] and 0 < len(result["data"]["videos"]) <= 3
     for row in result["data"]["videos"]:
         assert row["reason"] and row["url"]
 
@@ -437,3 +440,22 @@ async def test_server_read_fixture_p95(
     p95 = sorted(durations)[ceil(0.95 * len(durations)) - 1]
     print(f"{tool}: p95={p95:.6f}s (n={len(durations)})")
     assert p95 <= 5.0
+
+
+@pytest.mark.parametrize(
+    ("tool", "args", "key"),
+    [
+        ("find_similar_videos", {"video": "fixtureVid1"}, "videos"),
+        ("find_similar_channels", {"channel": "UCfixtureChannelOne00001"}, "channels"),
+    ],
+)
+async def test_each_similarity_result_explains_its_score(ctx, tool, args, key) -> None:
+    rows = (await call(ctx, tool, args))["data"][key]
+    assert rows
+    for row in rows:
+        features = row["top_features"]
+        assert len(features) == 3
+        assert all(
+            signal["feature"] and isinstance(signal["contribution"], (int, float))
+            for signal in features
+        )
