@@ -14,7 +14,20 @@ Each tool returns the envelope described in [interfaces.md](interfaces.md#2-tool
 | `auth_status()` | FR-6 | No | None | `channels.list mine=true` (1) | available |
 | `get_quota_status(planned_calls?)` | FR-7 | No | None | none | **available** |
 
-Resources (`youtube://video/{id}`, `youtube://channel/{id}`, `youtube://me/*`, `quota://today`) are not yet exposed.
+## Read-only resources
+
+Use MCP `resources/list` for the four fixed URIs and `resources/templates/list` for the two ID templates. Read a URI with `resources/read`. Each returns an application/json document with the same success or error envelope as the tools. Public text fields contain untrusted third-party data.
+
+| URI | Returned data | Access | Maximum planned units per read |
+|---|---|---|---:|
+| `youtube://video/{id}` | Metadata and summary guidance for an 11-character video ID | Public | 2 |
+| `youtube://channel/{id}` | Channel metadata for a canonical UC channel ID | Public | 1 |
+| `youtube://me/likes` | Up to 200 liked videos | Read-only OAuth | 4 |
+| `youtube://me/subscriptions` | Up to 200 subscriptions | Read-only OAuth | 4 |
+| `youtube://me/playlists` | Up to 50 owned playlists | Read-only OAuth | 1 |
+| `quota://today` | Current Pacific-day usage, remaining units and reserve | Local | 0 |
+
+Discovery consumes zero units. Personal reads use the active session. The server checks the worst-case read budget before requesting data and charges upstream requests through the provider.
 
 ## get_video_details (FR-8)
 

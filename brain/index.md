@@ -57,3 +57,4 @@ See [[2026-11-20-vault-setup]] for the Stage 1 example and [[2026-12-02-stage-2-
 - [[10-recommendations]]
 - [[11-engagement-analysis]]
 - [[5-second-brain-skills]]
+- [[2026-12-03-stage-3-release]] — Resources, usability and cache-retention verification.

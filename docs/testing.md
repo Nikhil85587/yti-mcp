@@ -118,5 +118,18 @@ The [Stage 3 review](../brain/projects/stage-3-review.md) records what worked, w
 
 ## Evidence to add before release
 
-- Add the remaining SRS §3.3 resource checks. The controlled live outcome is recorded above. [Issue #13](https://github.com/Nikhil85587/yti-mcp/issues/13) · [Issue #14](https://github.com/Nikhil85587/yti-mcp/issues/14) · [Issue #15](https://github.com/Nikhil85587/yti-mcp/issues/15)
-- Remaining usability cases, NFR-8 retention review, and final three-OS CI links and results at the release commit.
+See the [Stage 3 review below](#stage-3-usability-and-retention-review) for resource, usability and retention evidence. Record the final three-platform CI run at the Stage 4 release commit in #18.
+
+## Stage 3 usability and retention review
+
+| Requirement | Review and evidence |
+|---|---|
+| SRS §3.3 | The [resource system tests](../tests/system/test_resources.py) discover both templates and all four fixed URIs using an MCP client and check the JSON content of each read. Signed-out personal reads, malformed IDs and a four-unit read with three spendable units each return a next step with zero provider calls. |
+| NFR-5 | The [ranked-output checks](../tests/system/test_mcp_server.py) exercise nonempty lists and inspect each result. Similar videos and channels report their three contributing signals. Recommendations name the strongest profile signal. The [playlist checks](../tests/system/test_stage_3_playlist.py) verify that expired proposals direct the user to request a fresh proposal. |
+| NFR-8, public scope | The default is off. The [mocked provider tests](../tests/integration/test_live_provider.py) check cache reuse after restart, separate video/channel keys, and exclusion of OAuth reads, private, unlisted and missing videos. |
+| NFR-8, expiry | The controlled clock reaches the 24-hour boundary and the provider refetches both expired rows. The [CLI tests](../tests/unit/test_cli.py) run `yti cache-prune` with the server stopped, check the database for zero expired rows and verify that the ledger survives. |
+| NFR-8, disposal | The CLI purge test removes the working database and sidecars and preserves the quota ledger. To meet the SRS 30-day ceiling on disk, an opted-in installation needs the daily prune job against the same data directory. Purge before prolonged inactivity. Scheduling on an individual deployment is an operator step. |
+
+Local Windows verification on 3 December 2026 passed 359 offline tests with one live test deselected. Ruff lint and formatting, mypy, both repository validators and the fixture stdio probe passed.
+
+The [Stage 3 baseline CI run](https://github.com/Nikhil85587/yti-mcp/actions/runs/47161253952) passed on Windows, Linux and Intel macOS. Check the CI run attached to the release PR for the resource changes.

@@ -28,6 +28,7 @@ from yti_mcp import __version__
 from yti_mcp.app import AppContext, build_context
 from yti_mcp.errors import InvalidInputError
 from yti_mcp.models import Period, PlannedCall, PlaylistConstraints
+from yti_mcp.resources import register_resources
 from yti_mcp.tools import planned
 from yti_mcp.tools import quota_status as quota_tools
 from yti_mcp.tools import video as video_tools
@@ -182,6 +183,7 @@ def create_server(ctx: AppContext) -> MCPServer:
         the estimated cost of planned tool calls. Uses no quota. (FR-7)"""
         return quota_tools.get_quota_status(ctx, planned_calls)
 
+    register_resources(server, ctx)
     return server
 
 
