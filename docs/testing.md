@@ -44,9 +44,27 @@ python scripts/validate_skills.py
 python scripts/validate_brain.py
 ```
 
+## FR-3 and FR-4 cases and local results
+
+The account workstream reused the MCP client and fixture provider with generated synthetic account activity. The local Windows run used Python 3.12.14 and the merged baseline [`56b9253`](https://github.com/Nikhil85587/yti-mcp/commit/56b9253000413bab5e315a849fb04ef667ec4638) plus the changes for [#10](https://github.com/Nikhil85587/yti-mcp/issues/10) and [#11](https://github.com/Nikhil85587/yti-mcp/issues/11). The three targeted modules passed **13 tests** and the full offline run passed **276 tests**. Ruff lint, formatting and mypy passed. The OS matrix and teammate verification are pending for this draft.
+
+| Requirement | Case and observed outcome | Evidence |
+| --- | --- | --- |
+| FR-3.1–7 | Requires sign-in before provider calls. Candidates come from the leading categories and subscribed uploads. Liked, saved, private, short and low-view videos are excluded. Results explain their scores. The creator cap is enforced and any relaxation is disclosed. Equal scores use engagement. An empty account yields a seed-video fallback without search. | [Account unit checks](../tests/unit/test_account_analysis.py), [account integration tests](../tests/integration/test_account_tools.py), [account MCP tests](../tests/system/test_stage_3_account.py) |
+| FR-4.1–5 | March has four publication-dated likes. June has two playlist additions and one subscription. The total changes by −1 and the Education share by +50 percentage points. All four duration boundaries are covered and an empty period returns a clear explanation. The provider uses list calls only. | [Account unit checks](../tests/unit/test_account_analysis.py), [account integration tests](../tests/integration/test_account_tools.py), [account MCP tests](../tests/system/test_stage_3_account.py) |
+| TQ-6 | The recommendation preflight accounts for both category searches and rejects an insufficient budget before any provider call. | [Category discovery and quota regression](../tests/integration/test_account_tools.py) |
+
+| Tool | Fixture samples | Local p95 | SRS limit |
+| --- | ---: | ---: | ---: |
+| `recommend_videos` | 20 | 0.064036 s | 5 s |
+| `analyse_engagement` | 20 | 0.030180 s | 5 s |
+
+Yashaswini reproduced the FR-3 and FR-4 checks in GitHub Codespaces on Linux using fixture mode. The targeted suite passed all 13 tests in 2.05 seconds, and the full offline suite passed all 276 tests in 5.81 seconds. Across 20 samples per tool, p95 was 0.009719 s for `recommend_videos` and 0.006283 s for `analyse_engagement`, both below the 5-second SRS target. Ruff lint and format checks, mypy, and validation of all 5 skills and 42 vault notes also passed.
+
+The [Stage 3 vault skill evaluation](skill-evaluations.md#stage-3-second-brain-skill-evaluations) records the scratch-vault replay for `brain-ingest`, `brain-refine`, and `brain-query`.
+
 ## Evidence to add before release
 
-- FR-3 and FR-4 unit, provider integration, MCP behavior and fixture timing results. [Issue #10](https://github.com/Nikhil85587/yti-mcp/issues/10) · [Issue #11](https://github.com/Nikhil85587/yti-mcp/issues/11)
 - FR-5 regressions, playlist proposal timing, and the fixture-backed product skill evaluation with the actual observed outcomes. [Issue #17](https://github.com/Nikhil85587/yti-mcp/issues/17)
 - FR-6 through FR-8 verification, the remaining SRS §3.3 resource checks, and the controlled live run outcome. [Issue #13](https://github.com/Nikhil85587/yti-mcp/issues/13) · [Issue #14](https://github.com/Nikhil85587/yti-mcp/issues/14) · [Issue #15](https://github.com/Nikhil85587/yti-mcp/issues/15)
 - Remaining security and usability cases, NFR-8 retention review, Stage 3 vault review, and final three-OS CI links and results at the release commit. [Issue #16](https://github.com/Nikhil85587/yti-mcp/issues/16)
