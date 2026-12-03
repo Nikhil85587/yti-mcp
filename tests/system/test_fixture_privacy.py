@@ -36,14 +36,21 @@ def test_committed_json_uses_synthetic_account_data(fixtures_dir: Path) -> None:
         for entry in subscriptions
     )
 
+    playlists = json.loads((account_dir / "playlists.json").read_text(encoding="utf-8"))
+    assert playlists and all(entry["id"].startswith("PLfixture") for entry in playlists)
+
 
 async def test_unexpected_provider_error_keeps_private_data_out_of_logs(
     ctx: AppContext, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    marker = "fixture-private-account@example.invalid"
+    private_values = (
+        "fixture-private-account@example.invalid",
+        "Synthetic Test Channel - Private Marker",
+        "synthetic-oauth-token-marker",
+    )
 
     def provider_failure(_ids: list[str]) -> Never:
-        raise RuntimeError(marker)
+        raise RuntimeError(" | ".join(private_values))
 
     monkeypatch.setattr(ctx.provider, "get_videos", provider_failure)
     result = await call(ctx, "find_similar_videos", {"video": "fixtureVid1"})
@@ -52,5 +59,9 @@ async def test_unexpected_provider_error_keeps_private_data_out_of_logs(
     assert result["error"]["code"] == "internal_error"
     assert result["error"]["next_step"]
     assert "Unexpected error in tool find_similar_videos" in caplog.text
-    assert marker not in caplog.text
-    assert marker not in json.dumps(result)
+    result_json = json.dumps(result)
+    for value in private_values:
+        assert value not in caplog.text
+        assert value not in result_json
+    assert not EMAIL.search(caplog.text)
+    assert not CREDENTIAL.search(caplog.text)
