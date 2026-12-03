@@ -94,7 +94,7 @@ write outcome.
 
 ## Recommendations (FR-3)
 
-Pass a limit between 1 and 50. Returns videos with URLs, scores and reasons, with a warning if channel diversity was relaxed. Profile sampling reads up to 200 likes, 200 subscriptions and 50 entries from each of five owned playlists, plus recent uploads of up to 25 subscriptions. Empty profiles receive a seed-video fallback. One search costs 100 units; each list page costs one. Check get_quota_status for the worst-case plan. Sign-in and quota errors include next steps.
+Pass a limit between 1 and 50. Returns videos with URLs, scores and reasons, with a warning if channel diversity was relaxed. Profile sampling reads up to 200 likes, 200 subscriptions and 50 entries from each of five owned playlists, plus recent uploads of up to 25 subscriptions. Candidate discovery searches the two leading profile categories at most, or makes an unfiltered search when categories are unavailable. Empty profiles receive a seed-video fallback. Each search costs 100 units and each list page costs one. Check `get_quota_status` for the worst-case plan. Sign-in and quota errors include next steps.
 
 ## Engagement analysis (FR-4)
 

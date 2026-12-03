@@ -111,3 +111,27 @@ Checked 5 skills: 0 error(s)
 ### Codespaces verification
 
 On 2026-12-02, `yashaswini450` applied and staged the Stage 2 Second Brain patch in GitHub Codespaces. `git diff --cached --check` passed. The staged diff showed the research notes moving from Inbox to Resources and the quota preflight note moving to Areas. This check covered patch application and staging.
+
+## Stage 3 Second Brain skill evaluations
+
+**Date** — 2026-12-03
+
+**Environment** — Codex used a temporary copy of the vault at `56b9253` and the synthetic FR-4 test observations. The temporary note and log entries stayed in that copy. Independent teammate replay is pending.
+
+| Skill | Input and expected result | Observed result |
+| --- | --- | --- |
+| [brain-ingest](../skills/brain-ingest/SKILL.md) | Ingest the synthetic March/June comparison. Expect source and requirement fields, a link to the existing engagement note, and an index and log entry. | Created `stage-3-account-test-evidence.md` in the scratch Inbox, indexed and logged it, and validated 42 notes with zero errors. |
+| [brain-refine](../skills/brain/brain-refine/SKILL.md) | Treat the test evidence as stable reference material and file it under Resources. Preserve the note’s content and attribution and update its Markdown path. | Moved the note, verified identical file contents, repaired the index path, and validated 42 notes with zero errors. |
+| [brain-query](../skills/brain/brain-query/SKILL.md) | Ask how the total changes from March to June in the fixture. Expect a cited answer grounded in the filed note. | Reported three June activities versus four March activities, a change of −1, with a citation to the scratch note. Logged the query and validated 42 notes with zero errors. |
+
+<!-- stage-3-vault-replay:start -->
+### Automated scratch-vault verification
+
+On 2026-12-03, `yashaswini450` ran the automated replay from the FR-4 results in `docs/testing.md`. The practice note and activity log were created in a temporary copy of the vault.
+
+- **Ingest** — Created and indexed the fixture note and recorded its source and FR-4 requirement. Checked 43 notes: 0 error(s).
+- **Refine** — Filed the note in Resources, updated the index link, and verified identical content and attribution. Checked 43 notes: 0 error(s).
+- **Query** — The replay read the filed note and cited it for the March-to-June change (4 to 3, or -1). Checked 43 notes: 0 error(s).
+
+This was a scripted replay of the three procedures. The citation was verified in the scratch vault during execution.
+<!-- stage-3-vault-replay:end -->

@@ -53,6 +53,7 @@ UNIT_COSTS: dict[str, int] = {
     "playlistItems.insert": 50,
 }
 WRITE_METHODS = frozenset({"playlists.insert", "playlistItems.insert"})
+RECOMMENDATION_CATEGORY_LIMIT = 2
 
 # Worst-case API calls per tool, used for pre-flight checks and SK-1.1 workflow
 # estimates. Feature owners refine their tool's entry as the feature is built.
@@ -75,8 +76,8 @@ TOOL_PLANS: dict[str, tuple[str, ...]] = {
         "playlists.list",
         *("playlistItems.list",) * 30,
         "channels.list",
-        "search.list",
-        *("videos.list",) * 9,
+        *("search.list",) * RECOMMENDATION_CATEGORY_LIMIT,
+        *("videos.list",) * 10,  # up to 5 saved-item batches and 5 candidate batches
     ),
     "analyse_engagement": (
         *("videos.list",) * 9,

@@ -6,7 +6,7 @@ from collections import Counter
 from yti_mcp.app import AppContext
 from yti_mcp.models import ToolResult, Video
 from yti_mcp.personal_library import read_library
-from yti_mcp.quota import plan_for_tool
+from yti_mcp.quota import RECOMMENDATION_CATEGORY_LIMIT, plan_for_tool
 from yti_mcp.similarity import STOP_WORDS, WORDS, engagement, is_short, video_text
 from yti_mcp.tools.common import UNTRUSTED_NOTE
 
@@ -51,13 +51,13 @@ def recommend(ctx: AppContext, limit: int) -> ToolResult:
     channels = Counter(v.channel_id for v in library.videos.values())
     channels.update(s.channel_id for s in library.subscriptions)
     query = " ".join(w for w, _ in terms.most_common(8))[:200]
-    ids = (
-        provider.search_videos(
-            query, category_id=categories.most_common(1)[0][0] if categories else None
-        )
-        if query
-        else []
-    )
+    ids: list[str] = []
+    if query:
+        leading: list[str | None] = [
+            category for category, _ in categories.most_common(RECOMMENDATION_CATEGORY_LIMIT)
+        ]
+        for category in leading or [None]:
+            ids.extend(provider.search_videos(query, category_id=category))
     for channel in provider.get_channels([s.channel_id for s in library.subscriptions[:25]]):
         if channel.uploads_playlist_id:
             ids.extend(
