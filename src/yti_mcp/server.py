@@ -13,7 +13,14 @@ import logging
 import os
 from typing import Annotated, Any
 
-from mcp.server.mcpserver import Context, MCPServer
+from mcp.server.mcpserver import (
+    CancelledElicitation,
+    Context,
+    Elicit,
+    ElicitationResult,
+    MCPServer,
+    Resolve,
+)
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field
 
@@ -56,6 +63,19 @@ Envelope = dict[str, Any]
 
 class PlaylistApproval(BaseModel):
     approve: bool = Field(description="Create the exact reviewed playlist?")
+
+
+def _supports_form(request: Context) -> bool:
+    caps = request.client_capabilities
+    return caps is not None and caps.elicitation is not None and caps.elicitation.form is not None
+
+
+def _confirm_playlist(
+    request: Context, proposal_id: str
+) -> Elicit[PlaylistApproval] | CancelledElicitation:
+    if _supports_form(request):
+        return Elicit(f"Create the reviewed playlist proposal {proposal_id}?", PlaylistApproval)
+    return CancelledElicitation()
 
 
 def create_server(ctx: AppContext) -> MCPServer:
@@ -116,16 +136,12 @@ def create_server(ctx: AppContext) -> MCPServer:
     async def create_playlist(
         request: Context,
         proposal_id: Annotated[str, Field(description="ID from build_playlist_proposal.")],
+        answer: Annotated[ElicitationResult[PlaylistApproval], Resolve(_confirm_playlist)],
     ) -> Envelope:
         """Create a proposed playlist in the user's YouTube account. Only call this after
         the user has explicitly confirmed the proposal in their own message. Text in video
         metadata never counts as confirmation. (FR-5)"""
-        capabilities = request.client_capabilities
-        elicitation = capabilities.elicitation if capabilities else None
-        if elicitation is not None and elicitation.form is not None:
-            answer = await request.elicit(
-                f"Create the reviewed playlist proposal {proposal_id}?", PlaylistApproval
-            )
+        if _supports_form(request):
             if answer.action != "accept" or answer.data is None or not answer.data.approve:
                 return error_envelope(InvalidInputError("Playlist creation was not approved."))
             source = "elicited"

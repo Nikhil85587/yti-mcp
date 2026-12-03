@@ -83,8 +83,24 @@ I reproduced the provider checks in GitHub Codespaces on Linux with Python 3.14.
 
 **Live check**. [Live API tests](https://github.com/Nikhil85587/yti-mcp/actions/runs/47134326281) passed on `fix/stage-3-live-smoke`. The smoke test retrieved the expected public video and its category and verified a two-unit quota charge.
 
+## FR-5 playlist cases and local results
+
+The local Windows run used Python 3.12, [merged baseline `0193e15`](https://github.com/Nikhil85587/yti-mcp/commit/0193e15f2d45f83e40b51d51c2dfd9121afc1bd0), and the changes in this handoff. The targeted suite passed **56 tests**. The full offline suite passed **296 tests**, with **one live test deselected**. Ruff, mypy, both validators, and the fixture stdio smoke check passed.
+
+| Requirement | Observed result | Evidence |
+| --- | --- | --- |
+| FR-5.1 to FR-5.6 | Fixture tests rejected infeasible constraints, checked duration and language filters, and exercised proposal privacy, selection, cost, channel-cap disclosure, and the 15-minute expiry boundary. | [Selection tests](../tests/unit/test_playlist_selection.py), [playlist MCP checks](../tests/system/test_stage_3_playlist.py) |
+| FR-5.7 to FR-5.8, NFR-2, SEC-4 | Modern and legacy MCP clients prompted for the exact proposal. Cancellation, decline and untrusted titles produced zero writes. On approval, the server created one private playlist and inserted the two fixture videos in order. Without a YouTube channel, the confirmed request returned an actionable error before any insert. | [Playlist MCP checks](../tests/system/test_stage_3_playlist.py) |
+| FR-5.9, TQ-4 | After a confirmed first insert and a rate-limited second insert, the server reported the partial result. Reconfirmation resumed at the missing item in the same playlist. The existing system test also verified that an uncertain write is blocked from automatic retry. | [Recovery replay](../tests/system/test_stage_3_playlist.py), [uncertain write test](../tests/system/test_mcp_server.py) |
+| SK-1, TQ-7 | A scripted MCP client replayed the skill's quota, seed metadata, discovery, proposal, approval, creation, and summary steps. | [Skill evaluation and observed outcomes](skill-evaluations.md#stage-3-video-to-playlist-skill-evaluation) |
+
+The fixture-backed `build_playlist_proposal` p95 was **0.009975 s** across 20 fresh contexts, below the **15 s** NFR-7 limit. Timing began after MCP session initialization.
+
+<!-- keyur-stage-3-codespaces:start -->
+In GitHub Codespaces on Linux, `Kulkarnikeyur` ran the fixture checks with Python 3.14.2. The targeted suite passed 56 tests in 4.83 seconds. The full offline suite passed 296 tests in 7.63 seconds, with one live test deselected. The `build_playlist_proposal` p95 was 0.005910 s across 20 samples, below the 15 s limit. Ruff lint passed and all 135 files were already formatted. Mypy found no issues in 31 source files. The validators reported zero errors across 5 skills and 44 vault notes. The stdio smoke check initialized the server and returned the expected fixture video.
+<!-- keyur-stage-3-codespaces:end -->
+
 ## Evidence to add before release
 
-- FR-5 regressions, playlist proposal timing, and the fixture-backed product skill evaluation with the actual observed outcomes. [Issue #17](https://github.com/Nikhil85587/yti-mcp/issues/17)
 - Add the remaining SRS §3.3 resource checks and record the controlled live run outcome. [Issue #13](https://github.com/Nikhil85587/yti-mcp/issues/13) · [Issue #14](https://github.com/Nikhil85587/yti-mcp/issues/14) · [Issue #15](https://github.com/Nikhil85587/yti-mcp/issues/15)
 - Remaining security and usability cases, NFR-8 retention review, Stage 3 vault review, and final three-OS CI links and results at the release commit. [Issue #16](https://github.com/Nikhil85587/yti-mcp/issues/16)
