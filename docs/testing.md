@@ -81,7 +81,7 @@ The local Windows run used Python 3.12 and merged baseline [`aea77c7`](https://g
 
 I reproduced the provider checks in GitHub Codespaces on Linux with Python 3.14. The targeted suite passed all 120 tests in 4.34 seconds, and the full offline suite passed all 286 tests in 7.12 seconds, with one live test deselected. Across 20 fixture samples per tool, p95 was 0.003121 s for auth_status, 0.003427 s for get_quota_status, and 0.008488 s for get_video_details. Ruff lint and formatting checks passed, and mypy reported no issues in 31 source files. The validators reported zero errors across 5 skills and 43 vault notes. The stdio smoke check initialized the server and returned the expected fixture video.
 
-**Live check**. The [Live API tests run](https://github.com/Nikhil85587/yti-mcp/actions/runs/47100239443) passed on `main`. The smoke test retrieved public video metadata and verified a two-unit quota charge.
+**Live check**. [Live API tests](https://github.com/Nikhil85587/yti-mcp/actions/runs/47134326281) passed on `fix/stage-3-live-smoke`. The smoke test retrieved the expected public video and its category and verified a two-unit quota charge.
 
 ## Evidence to add before release
 
