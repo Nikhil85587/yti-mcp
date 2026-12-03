@@ -112,7 +112,11 @@ The Windows fixture run on [`bb278ae`](https://github.com/Nikhil85587/yti-mcp/co
 | SEC-4 | [Playlist replay](../tests/system/test_stage_3_playlist.py) checks separate user confirmation with an untrusted title, plus decline and cancellation. |
 | SEC-5 | [Fixture and log checks](../tests/system/test_fixture_privacy.py) scan committed JSON and test the error path with synthetic email, channel name and token markers. |
 
+## Stage 3 retrospective
+
+The [Stage 3 review](../brain/projects/stage-3-review.md) records what worked, what failed, and what to change for Stage 4.
+
 ## Evidence to add before release
 
 - Add the remaining SRS §3.3 resource checks. The controlled live outcome is recorded above. [Issue #13](https://github.com/Nikhil85587/yti-mcp/issues/13) · [Issue #14](https://github.com/Nikhil85587/yti-mcp/issues/14) · [Issue #15](https://github.com/Nikhil85587/yti-mcp/issues/15)
-- Remaining usability cases, NFR-8 retention review, Stage 3 vault review, and final three-OS CI links and results at the release commit.
+- Remaining usability cases, NFR-8 retention review, and final three-OS CI links and results at the release commit.
