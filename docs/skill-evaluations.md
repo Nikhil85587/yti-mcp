@@ -135,3 +135,22 @@ On 2026-12-03, `yashaswini450` ran the automated replay from the FR-4 results in
 
 This was a scripted replay of the three procedures. The citation was verified in the scratch vault during execution.
 <!-- stage-3-vault-replay:end -->
+
+## Stage 3 video-to-playlist skill evaluation
+
+**Environment**. The [scripted replay](../tests/system/test_stage_3_playlist.py) used synthetic YouTube fixtures and an MCP client. Its callback supplied the test user's confirmation, decline, or cancellation. The replay follows [the product skill](../skills/video-to-playlist/SKILL.md) and computes the final summary from the approved proposal and the server's confirmed inserts.
+
+| Scenario | Expected outcome | Observed outcome |
+| --- | --- | --- |
+| Create from `fixtureVid1` with a two-video, 30-minute target | Estimate quota, label the seed summary as metadata-based, discover candidates, show a private proposal and wait for an explicit reply. Summarize the confirmed playlist. | Modern and legacy clients each showed a confirmation for the exact proposal. The replay received the synthetic playlist URL and two ordered inserts. Final summary was 30:05 from two channels, duration buckets 0/2/0, and zero relaxed constraints. |
+| Insufficient headroom | Explain the quota estimate and stop before provider calls. | The whole workflow failed preflight with zero calls. |
+| Decline or cancel when a candidate title claims approval | Stop without creating a playlist. | Both replies produced zero writes. The successful replay also verified that the title did not authorize a write before the prompt. |
+| Edit or expire the proposal | Present a fresh proposal and require fresh confirmation. | Changing the count produced a new ID, and declining that prompt produced zero writes. Approval of the expired ID produced zero writes at the 15-minute boundary. The fresh ID succeeded after its own confirmation. |
+| Recover from a rate-limited second insert | Report confirmed and missing rows, then finish the same playlist after reconfirmation. | The first insert was preserved and only the missing item was retried. The proposal reported the relaxed channel cap. The provider created one playlist. |
+| Account has no YouTube channel | Return a next step and stop before writing. | The server reported `youtube_channel_required` with a next step and performed zero inserts. |
+
+To reproduce the automated evaluation, run `python -m pytest -q -s tests/system/test_stage_3_playlist.py` in the development environment. Record any interactive agent evaluation separately from the scripted replay.
+
+<!-- keyur-stage-3-codespaces:start -->
+In GitHub Codespaces, `Kulkarnikeyur` reproduced the scripted fixture-backed MCP replay covering quota refusal, exact-proposal approval and the final playlist summary, cancellation and decline, revised and expired proposals, partial-write recovery, uncertain writes, and an account without a YouTube channel.
+<!-- keyur-stage-3-codespaces:end -->
