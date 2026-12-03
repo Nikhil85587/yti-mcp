@@ -135,7 +135,9 @@ def create_server(ctx: AppContext) -> MCPServer:
     @server.tool(annotations=WRITES)
     async def create_playlist(
         request: Context,
-        proposal_id: Annotated[str, Field(description="ID from build_playlist_proposal.")],
+        proposal_id: Annotated[
+            str, Field(max_length=128, description="ID from build_playlist_proposal.")
+        ],
         answer: Annotated[ElicitationResult[PlaylistApproval], Resolve(_confirm_playlist)],
     ) -> Envelope:
         """Create a proposed playlist in the user's YouTube account. Only call this after

@@ -100,7 +100,19 @@ The fixture-backed `build_playlist_proposal` p95 was **0.009975 s** across 20 fr
 In GitHub Codespaces on Linux, `Kulkarnikeyur` ran the fixture checks with Python 3.14.2. The targeted suite passed 56 tests in 4.83 seconds. The full offline suite passed 296 tests in 7.63 seconds, with one live test deselected. The `build_playlist_proposal` p95 was 0.005910 s across 20 samples, below the 15 s limit. Ruff lint passed and all 135 files were already formatted. Mypy found no issues in 31 source files. The validators reported zero errors across 5 skills and 44 vault notes. The stdio smoke check initialized the server and returned the expected fixture video.
 <!-- keyur-stage-3-codespaces:end -->
 
+## Negative and security checks
+
+The Windows fixture run on [`bb278ae`](https://github.com/Nikhil85587/yti-mcp/commit/bb278ae8a7437a6a0868e40f9864417b582587c4) plus these changes passed **193 targeted tests** and **344 offline tests**, with one live test deselected. Ruff lint and format checks and mypy passed.
+
+| Requirement | Evidence |
+| --- | --- |
+| TQ-4 | [MCP boundary cases](../tests/system/test_mcp_server.py) cover unavailable videos, missing tags and hidden counts. [Mocked provider cases](../tests/integration/test_live_provider.py) cover Google quota exhaustion, rate limiting, missing channels and expired credentials. |
+| SEC-1 and SEC-2 | [OAuth tests](../tests/unit/test_oauth.py) verify read-only consent, a pending upgrade for writes and keyring storage. [CI](../.github/workflows/ci.yml) runs secret scanning per PR. |
+| SEC-3 | [Generated invalid-argument cases](../tests/system/test_stage_3_invalid_inputs.py) exercise tool inputs and nested period, playlist and quota fields. Rejections preserve zero provider calls and zero quota consumption. Oversized proposal IDs are rejected before opening an approval prompt. |
+| SEC-4 | [Playlist replay](../tests/system/test_stage_3_playlist.py) checks separate user confirmation with an untrusted title, plus decline and cancellation. |
+| SEC-5 | [Fixture and log checks](../tests/system/test_fixture_privacy.py) scan committed JSON and test the error path with synthetic email, channel name and token markers. |
+
 ## Evidence to add before release
 
-- Add the remaining SRS §3.3 resource checks and record the controlled live run outcome. [Issue #13](https://github.com/Nikhil85587/yti-mcp/issues/13) · [Issue #14](https://github.com/Nikhil85587/yti-mcp/issues/14) · [Issue #15](https://github.com/Nikhil85587/yti-mcp/issues/15)
-- Remaining security and usability cases, NFR-8 retention review, Stage 3 vault review, and final three-OS CI links and results at the release commit. [Issue #16](https://github.com/Nikhil85587/yti-mcp/issues/16)
+- Add the remaining SRS §3.3 resource checks. The controlled live outcome is recorded above. [Issue #13](https://github.com/Nikhil85587/yti-mcp/issues/13) · [Issue #14](https://github.com/Nikhil85587/yti-mcp/issues/14) · [Issue #15](https://github.com/Nikhil85587/yti-mcp/issues/15)
+- Remaining usability cases, NFR-8 retention review, Stage 3 vault review, and final three-OS CI links and results at the release commit.
