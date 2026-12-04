@@ -26,6 +26,7 @@ requirement → issue → PR → test → skill → brain note. Update this in e
 | SE-2 Design docs | #3 | #45 | [Design and verification links](design.md#verification-links) | | [Stage 2 review](../brain/projects/stage-2-review.md) |
 | SB-2 Stage review | #2, #16 | #26, #48, #60 | Stage retrospectives | brain-query | [Stage 1 review](../brain/projects/stage-1-review.md), [Stage 2 review](../brain/projects/stage-2-review.md), [Stage 3 review](../brain/projects/stage-3-review.md) |
 | SRS §3.3 resources, NFR-5 / NFR-8 release review | [#61](https://github.com/Nikhil85587/yti-mcp/issues/61) | [Release PR](https://github.com/Nikhil85587/yti-mcp/pulls?q=is%3Apr+head%3Afeat%2Fstage-3-release-resources) | [Resource reads](../tests/system/test_resources.py), [usability and retention](testing.md#stage-3-usability-and-retention-review) | local-check | [Stage 3 release verification](../brain/areas/ai-sessions/2026-12-03-stage-3-release.md) |
+| Stage 4 live demo and final review (FR-1 to FR-5, SE-5, SB-2, TQ-7) | [#18](https://github.com/Nikhil85587/yti-mcp/issues/18) | [Stage 4 release PR](https://github.com/Nikhil85587/yti-mcp/pulls?q=is%3Apr+head%3Achore%2F18-release-1.0.0) | [Live verification](skill-evaluations.md#stage-4-live-verification), [FR-1.10 walkthrough](#fr-110-walkthrough) | video-to-playlist, local-check, brain-query | [Stage 4 review](../brain/projects/stage-4-review.md) |
 
 ## FR-1.10 walkthrough
 

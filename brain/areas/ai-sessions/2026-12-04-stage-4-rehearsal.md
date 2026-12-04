@@ -15,4 +15,4 @@ Codex ran the skills in a fresh Windows checkout for [issue #18](https://github.
 
 The note describes the hidden-count rule but its worked example uses visible counts. For the implementation walkthrough, [ADR-0003](../../../docs/adr/0003-similarity-ranking.md) specifies keeping the hidden-count video in its similarity-order slot. In [rank_videos](../../../src/yti_mcp/similarity.py) the group is anchored to its highest score. The [regression test](../../../tests/unit/test_video_similarity.py) passed for both sides of the boundary, with orders C/B/A and A/B/C and the hidden-count video B second in each.
 
-The public live read was available through GitHub Actions. The presentation machine still needs desktop OAuth consent and a real client approval for the private playlist. See [[playlist-write-confirmation]] and [[stage-3-review]].
+The public live read was available through GitHub Actions. The follow-up live session completed desktop OAuth, received explicit approval for a private playlist, and verified its visibility and video order. A separate MCP cancellation made zero writes. See [[playlist-write-confirmation]] and [[stage-4-review]].

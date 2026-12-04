@@ -176,3 +176,19 @@ On 4 December 2026, Codex rehearsed the demonstration against [merged main d26b8
 3. Ask the client to run video-to-playlist on the seed with a topic, feasible duration and small count. Show the whole-workflow quota estimate and the metadata-only seed summary. Cancel the first proposal and verify zero writes. Request a fresh private proposal. If it fits, the presenter approves the exact selection. If a scope upgrade is requested, complete the documented manage-scope login and approve again. Verify the private playlist in YouTube, its item order and the summary.
 4. Run local-check on the presentation checkout. Ask brain-query the ranking question above, open the source note and ADR, then run `python -m pytest tests/unit/test_video_similarity.py::test_engagement_tiebreak_and_neutral_slot`.
 5. After the interactive run, record the actual observations, finish the Stage 4 retrospective and changelog, and verify release-commit CI before tagging v1.0.0.
+
+## Stage 4 live verification
+
+On 4 December 2026, the Windows rehearsal checkout was exercised against the official YouTube API through an MCP stdio client. The presenter approved the exact private playlist in chat, and the client relayed that approval through the MCP confirmation form. Codex desktop `yti` discovery, sign-in, and quota calls were checked separately.
+
+| Check | Observed result |
+|---|---|
+| FR-1 and FR-2 | A public introductory linear-algebra seed returned three related videos and one related channel. Each result included ranking signals. |
+| FR-3 | The authorized library returned three recommendations with reasons and did not use the cold-start fallback. |
+| FR-4 | The engagement tool returned a two-period comparison and identified the source dates for subscriptions, playlist additions and liked videos. |
+| FR-5 and SK-1, approved creation | Quota was checked before discovery. The skill showed two ordered videos, private visibility, a 20:58 runtime and a relaxed channel cap. An expired proposal was refreshed. The first approved attempt requested Google management consent without creating anything. After consent and renewed approval, the official API confirmed one private playlist and both items at the approved positions. Both videos were in the 4–20 minute bucket and came from one channel. |
+| FR-5 and SK-1, cancellation | In a separate live check, a proposal reused the two public candidate IDs and spent one read unit. The MCP confirmation form received a scripted cancel response. The tool refused creation and the creation quota entry did not change. |
+| SK-2 | An editable reinstall in the connected Windows environment encountered a locked `yti.exe`. A separate virtual environment passed editable installation, the offline suite (359 passed, one live test deselected), fixture stdio startup and the `fixtureVid1` read. |
+| SK-5 and SE-5 | `brain-query` cited the engagement tiebreaker vault note. The walkthrough continued through ADR-0003 and `rank_videos`. The targeted neutral-slot regression passed. |
+
+See the [Stage 4 retrospective](../brain/projects/stage-4-review.md) for the review and follow-up.
