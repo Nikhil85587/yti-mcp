@@ -154,3 +154,25 @@ To reproduce the automated evaluation, run `python -m pytest -q -s tests/system/
 <!-- keyur-stage-3-codespaces:start -->
 In GitHub Codespaces, `Kulkarnikeyur` reproduced the scripted fixture-backed MCP replay covering quota refusal, exact-proposal approval and the final playlist summary, cancellation and decline, revised and expired proposals, partial-write recovery, uncertain writes, and an account without a YouTube channel.
 <!-- keyur-stage-3-codespaces:end -->
+
+## Stage 4 rehearsal
+
+On 4 December 2026, Codex rehearsed the demonstration against [merged main d26b82c](https://github.com/Nikhil85587/yti-mcp/commit/d26b82c4992839418910d5b547e185558be46d1e) for [issue #18](https://github.com/Nikhil85587/yti-mcp/issues/18).
+
+| Check | Observed result |
+|---|---|
+| Local install and offline suite | Fresh Windows virtual environment, Python 3.12.14. The editable development install succeeded. 359 tests passed, with one live test deselected. |
+| Server startup and read | The local-check stdio probe launched a fixture server and fetched fixtureVid1. Separate client discovery returned nine tools, four fixed resources and two URI templates. |
+| Similar videos and channels | For fixtureVid1, two videos matched. The first was fixtureVid2, with topics, category and text as its leading signals. For UCfixtureChannelOne00001, one channel matched, with topics, profile text and upload duration as its leading signals. |
+| Account reads | The synthetic library produced two recommendations, both explained by category preference. The engagement call sampled six activities and counted one each in January and April 2025. |
+| Video-to-playlist | Modern and legacy scripted clients each created a fixture playlist with two videos from two channels, total 30:05, both in the 4–20 minute bucket. No constraints were relaxed. The cancellation checks observed zero writes. A partial failure resumed on the same fixture playlist. |
+| Vault query and traceability | The [query answer](../brain/areas/ai-sessions/2026-12-04-stage-4-rehearsal.md#vault-question) cites the engagement note. The walkthrough continued through ADR-0003 and rank_videos to the passing hidden-count regression. The targeted run passed all 11 playlist and ranking cases. |
+| Public YouTube read | [Live run #6](https://github.com/Nikhil85587/yti-mcp/actions/runs/47196544171) executed the live step. One test passed. The test read public video metadata and the category name and verified a two-unit charge. |
+
+### Live presentation sequence
+
+1. Start the stdio client using the [live setup instructions](tools.md). The presenter signs in with a channel-enabled Google account and checks `auth_status`. Inspect the remaining quota and reserve before discovery. Keep private account contents and credentials out of the evidence.
+2. Ask the client to find similar videos for the chosen seed and similar channels for its creator. Show a ranked result and the signals behind it. Ask for recommendations, then compare two months represented in the presenter's library. Record aggregate outcomes.
+3. Ask the client to run video-to-playlist on the seed with a topic, feasible duration and small count. Show the whole-workflow quota estimate and the metadata-only seed summary. Cancel the first proposal and verify zero writes. Request a fresh private proposal. If it fits, the presenter approves the exact selection. If a scope upgrade is requested, complete the documented manage-scope login and approve again. Verify the private playlist in YouTube, its item order and the summary.
+4. Run local-check on the presentation checkout. Ask brain-query the ranking question above, open the source note and ADR, then run `python -m pytest tests/unit/test_video_similarity.py::test_engagement_tiebreak_and_neutral_slot`.
+5. After the interactive run, record the actual observations, finish the Stage 4 retrospective and changelog, and verify release-commit CI before tagging v1.0.0.

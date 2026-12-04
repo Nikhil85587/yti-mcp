@@ -40,3 +40,6 @@ One line per skill run or significant change: `YYYY-MM-DD | skill | who | what`.
 - 2026-12-02 | brain-query | Codex (draft walkthrough) | Answered the March/June timestamp question from [[engagement-period-comparison-and-buckets]] and [[engagement-trend-timestamps]]. Found no benchmark evidence.
 
 - 2026-12-02 | verification | yashaswini450 | Applied and staged the AI-assisted Stage 2 Second Brain patch in Codespaces. Reviewed the PARA moves in the staged summary and passed `git diff --cached --check`. See [[2026-12-02-stage-2-second-brain]].
+- 2026-12-04 | local-check | Codex | Fresh Windows installation, 359 offline tests and the fixture stdio read passed. [[2026-12-04-stage-4-rehearsal]]
+- 2026-12-04 | brain-query | Codex | How do close scores and hidden counts affect ranking? Used [[similar-video-engagement-tiebreaker]] and recorded the answer in [[2026-12-04-stage-4-rehearsal]].
+- 2026-12-04 | video-to-playlist | Codex | Replayed the scripted fixture workflow, including cancellation, approved creation and recovery. [[2026-12-04-stage-4-rehearsal]]
