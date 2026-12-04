@@ -4,6 +4,12 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-04
+
+- Completed live MCP verification of video and channel discovery, personalized recommendations, engagement comparisons, and approval-gated private playlist creation.
+- Verified that cancelling the live confirmation makes no YouTube writes and that an approved playlist preserves private visibility and the reviewed video order.
+- Recorded Windows `local-check` results, the `brain-query` evaluation, and the FR-1.10 walkthrough from a vault note to a passing regression test. See the [Stage 4 evaluation](docs/skill-evaluations.md#stage-4-live-verification) and [retrospective](brain/projects/stage-4-review.md).
+
 ## [0.3.0] - 2026-12-03
 
 - Exposed public video and channel resources, signed-in library resources and the local quota resource over MCP. Added fixture-backed discovery, read, access and budget checks.

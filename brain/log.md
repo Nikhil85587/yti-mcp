@@ -43,3 +43,7 @@ One line per skill run or significant change: `YYYY-MM-DD | skill | who | what`.
 - 2026-12-04 | local-check | Codex | Fresh Windows installation, 359 offline tests and the fixture stdio read passed. [[2026-12-04-stage-4-rehearsal]]
 - 2026-12-04 | brain-query | Codex | How do close scores and hidden counts affect ranking? Used [[similar-video-engagement-tiebreaker]] and recorded the answer in [[2026-12-04-stage-4-rehearsal]].
 - 2026-12-04 | video-to-playlist | Codex | Replayed the scripted fixture workflow, including cancellation, approved creation and recovery. [[2026-12-04-stage-4-rehearsal]]
+- 2026-12-04 | local-check | Codex | Windows rehearsal rerun. Editable reinstall failed with WinError 32 on yti.exe. Restored the existing editable installation and verified its recorded hashes. Offline suite: 359 passed, 1 live test deselected. Fixture stdio startup and fixtureVid1 lookup passed.
+- 2026-12-04 | brain-query | Codex | Answered how engagement breaks close similarity scores and how hidden counts affect ordering. Used [[similar-video-engagement-tiebreaker]] and [[2026-11-28-a1-similarity]].
+- 2026-12-04 | local-check | Codex | Reran the Windows rehearsal in a separate virtual environment to avoid the live yti.exe lock. Editable install passed. Offline suite: 359 passed, 1 live test deselected. Fixture stdio startup and fixtureVid1 lookup passed.
+- 2026-12-04 | video-to-playlist | Codex | Recorded the approved live private playlist verification and separately confirmed that cancelling an MCP prompt made zero YouTube writes. [[stage-4-review]]
